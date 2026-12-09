@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": [
+        "EDE",
+        " S ",
+        " S "
+    ],
+    "key": {
+        "E": "grimoria:ether_shard",
+        "D": "minecraft:diamond",
+        "S": "minecraft:blaze_rod"
+    },
+    "result": {
+        "id": "grimoria:master_staff",
+        "count": 1
+    }
+}

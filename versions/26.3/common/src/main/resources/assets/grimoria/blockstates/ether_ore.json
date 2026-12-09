@@ -1,0 +1,7 @@
+{
+    "variants": {
+        "": {
+            "model": "grimoria:block/ether_ore"
+        }
+    }
+}
