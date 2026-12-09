@@ -1,0 +1,26 @@
+{
+    "display": {
+        "icon": {
+            "item": "grimoria:arcane_altar"
+        },
+        "title": {
+            "translate": "advancements.grimoria.altar.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.altar.description"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "placed": {
+            "trigger": "minecraft:placed_block",
+            "conditions": {
+                "block": "grimoria:arcane_altar"
+            }
+        }
+    },
+    "parent": "grimoria:ether"
+}
