@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "grimoria:ether_ore",
+        "grimoria:deepslate_ether_ore",
+        "grimoria:arcane_altar"
+    ]
+}

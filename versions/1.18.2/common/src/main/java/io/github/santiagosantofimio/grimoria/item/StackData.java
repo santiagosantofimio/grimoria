@@ -1,0 +1,60 @@
+package io.github.santiagosantofimio.grimoria.item;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class StackData {
+
+    private static final String ROOT = "grimoria";
+    private static final String IMBUED = "imbued_spells";
+    private static final String SELECTED = "selected_spell";
+    private static final String TOME = "tome_spell";
+
+    private StackData() {
+    }
+
+    public static List<String> imbuedSpells(ItemStack stack) {
+        CompoundTag root = stack.getTagElement(ROOT);
+        if (root == null) {
+            return List.of();
+        }
+        ListTag list = root.getList(IMBUED, Tag.TAG_STRING);
+        List<String> result = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            result.add(list.getString(i));
+        }
+        return result;
+    }
+
+    public static void setImbuedSpells(ItemStack stack, List<String> spells) {
+        ListTag list = new ListTag();
+        for (String spell : spells) {
+            list.add(StringTag.valueOf(spell));
+        }
+        stack.getOrCreateTagElement(ROOT).put(IMBUED, list);
+    }
+
+    public static int selectedIndex(ItemStack stack) {
+        CompoundTag root = stack.getTagElement(ROOT);
+        return root == null ? 0 : root.getInt(SELECTED);
+    }
+
+    public static void setSelectedIndex(ItemStack stack, int index) {
+        stack.getOrCreateTagElement(ROOT).putInt(SELECTED, index);
+    }
+
+    public static String tomeSpell(ItemStack stack) {
+        CompoundTag root = stack.getTagElement(ROOT);
+        return root == null ? "" : root.getString(TOME);
+    }
+
+    public static void setTomeSpell(ItemStack stack, String spellId) {
+        stack.getOrCreateTagElement(ROOT).putString(TOME, spellId);
+    }
+}
