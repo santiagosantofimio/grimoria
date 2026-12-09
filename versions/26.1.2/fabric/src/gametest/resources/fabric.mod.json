@@ -1,0 +1,13 @@
+{
+    "schemaVersion": 1,
+    "id": "grimoria-gametest",
+    "version": "1.0.0",
+    "name": "Grimoria GameTests",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": ["io.github.santiagosantofimio.grimoria.GrimoriaGameTests"]
+    },
+    "depends": {
+        "grimoria": "*"
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "display": {
+        "icon": {
+            "id": "grimoria:master_staff"
+        },
+        "title": {
+            "translate": "advancements.grimoria.staff.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.staff.description"
+        },
+        "frame": "challenge",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "has_staff": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:master_staff"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:tome"
+}
