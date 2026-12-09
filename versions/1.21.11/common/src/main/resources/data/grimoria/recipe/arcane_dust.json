@@ -1,0 +1,11 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        "grimoria:ether_shard"
+    ],
+    "result": {
+        "id": "grimoria:arcane_dust",
+        "count": 3
+    }
+}
