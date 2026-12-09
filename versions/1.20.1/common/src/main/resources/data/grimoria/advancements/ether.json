@@ -1,0 +1,32 @@
+{
+    "display": {
+        "icon": {
+            "item": "grimoria:ether_shard"
+        },
+        "title": {
+            "translate": "advancements.grimoria.ether.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.ether.description"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "has_shard": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:ether_shard"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:root"
+}

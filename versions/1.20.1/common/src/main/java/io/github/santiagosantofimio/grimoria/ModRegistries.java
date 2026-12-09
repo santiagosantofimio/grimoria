@@ -1,0 +1,105 @@
+package io.github.santiagosantofimio.grimoria;
+
+import io.github.santiagosantofimio.grimoria.block.AltarBlock;
+import io.github.santiagosantofimio.grimoria.item.SpellTomeItem;
+import io.github.santiagosantofimio.grimoria.item.StackData;
+import io.github.santiagosantofimio.grimoria.item.WandItem;
+import io.github.santiagosantofimio.grimoria.item.WandTier;
+import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
+import io.github.santiagosantofimio.grimoria.platform.Services;
+import io.github.santiagosantofimio.grimoria.spell.Spell;
+import io.github.santiagosantofimio.grimoria.spell.Spells;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.function.Supplier;
+
+public final class ModRegistries {
+
+    public static final Supplier<Block> ETHER_ORE = Services.REGISTRAR.register(
+            BuiltInRegistries.BLOCK, Constants.id("ether_ore"),
+            () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK)
+                    .mapColor(MapColor.STONE).strength(3.0F, 3.0F).requiresCorrectToolForDrops().sound(SoundType.STONE), UniformInt.of(1, 4)));
+
+    public static final Supplier<Block> DEEPSLATE_ETHER_ORE = Services.REGISTRAR.register(
+            BuiltInRegistries.BLOCK, Constants.id("deepslate_ether_ore"),
+            () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK)
+                    .mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE), UniformInt.of(1, 4)));
+
+    public static final Supplier<Block> ARCANE_ALTAR = Services.REGISTRAR.register(
+            BuiltInRegistries.BLOCK, Constants.id("arcane_altar"),
+            () -> new AltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.5F, 1200.0F)
+                    .requiresCorrectToolForDrops().lightLevel(state -> 7).sound(SoundType.AMETHYST)));
+
+    public static final Supplier<Item> ETHER_ORE_ITEM = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("ether_ore"), () -> new BlockItem(ETHER_ORE.get(), new Item.Properties()));
+
+    public static final Supplier<Item> DEEPSLATE_ETHER_ORE_ITEM = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("deepslate_ether_ore"), () -> new BlockItem(DEEPSLATE_ETHER_ORE.get(), new Item.Properties()));
+
+    public static final Supplier<Item> ARCANE_ALTAR_ITEM = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("arcane_altar"), () -> new BlockItem(ARCANE_ALTAR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final Supplier<Item> ETHER_SHARD = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("ether_shard"), () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> ARCANE_DUST = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("arcane_dust"), () -> new Item(new Item.Properties()));
+
+    public static final Supplier<Item> SPELL_TOME = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("spell_tome"), () -> new SpellTomeItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    public static final Supplier<Item> APPRENTICE_WAND = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("apprentice_wand"), () -> new WandItem(new Item.Properties().stacksTo(1), WandTier.APPRENTICE));
+
+    public static final Supplier<Item> ADEPT_WAND = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("adept_wand"), () -> new WandItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), WandTier.ADEPT));
+
+    public static final Supplier<Item> MASTER_STAFF = Services.REGISTRAR.register(
+            BuiltInRegistries.ITEM, Constants.id("master_staff"), () -> new WandItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), WandTier.MASTER));
+
+    public static final Supplier<MenuType<AltarMenu>> ALTAR_MENU = Services.REGISTRAR.register(
+            BuiltInRegistries.MENU, Constants.id("arcane_altar"),
+            () -> Services.MENUS.create(AltarMenu::new));
+
+    public static final Supplier<CreativeModeTab> MAIN_TAB = Services.REGISTRAR.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB, Constants.id("main"),
+            () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                    .title(Component.translatable("itemGroup.grimoria.main"))
+                    .icon(() -> new ItemStack(APPRENTICE_WAND.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(APPRENTICE_WAND.get());
+                        output.accept(ADEPT_WAND.get());
+                        output.accept(MASTER_STAFF.get());
+                        output.accept(ARCANE_ALTAR_ITEM.get());
+                        output.accept(ETHER_ORE_ITEM.get());
+                        output.accept(DEEPSLATE_ETHER_ORE_ITEM.get());
+                        output.accept(ETHER_SHARD.get());
+                        output.accept(ARCANE_DUST.get());
+                        for (Spell spell : Spells.ALL) {
+                            ItemStack tome = new ItemStack(SPELL_TOME.get());
+                            StackData.setTomeSpell(tome, spell.id());
+                            output.accept(tome);
+                        }
+                    })
+                    .build());
+
+    private ModRegistries() {
+    }
+
+    public static void init() {
+    }
+}

@@ -1,0 +1,88 @@
+package io.github.santiagosantofimio.grimoria;
+
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+
+public class GrimoriaGameTests implements FabricGameTest {
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void fireDartDamagesAndIgnitesTarget(GameTestHelper helper) {
+        GrimoriaScenarios.fireDartDamagesAndIgnitesTarget(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void castFailsWithoutMana(GameTestHelper helper) {
+        GrimoriaScenarios.castFailsWithoutMana(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void castFailsWhenSpellNotLearned(GameTestHelper helper) {
+        GrimoriaScenarios.castFailsWhenSpellNotLearned(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void emptyWandDoesNothing(GameTestHelper helper) {
+        GrimoriaScenarios.emptyWandDoesNothing(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void sneakingCyclesSpell(GameTestHelper helper) {
+        GrimoriaScenarios.sneakingCyclesSpell(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void remedyHealsAndCharges(GameTestHelper helper) {
+        GrimoriaScenarios.remedyHealsAndCharges(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void remedyAtFullHealthIsFree(GameTestHelper helper) {
+        GrimoriaScenarios.remedyAtFullHealthIsFree(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void frostNovaSlowsNearbyMobs(GameTestHelper helper) {
+        GrimoriaScenarios.frostNovaSlowsNearbyMobs(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void gustPushesMobsInFront(GameTestHelper helper) {
+        GrimoriaScenarios.gustPushesMobsInFront(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void aegisGrantsAbsorption(GameTestHelper helper) {
+        GrimoriaScenarios.aegisGrantsAbsorption(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void arcaneLeapMovesPlayerForward(GameTestHelper helper) {
+        GrimoriaScenarios.arcaneLeapMovesPlayerForward(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void adeptWandIsCheaperThanApprentice(GameTestHelper helper) {
+        GrimoriaScenarios.adeptWandIsCheaperThanApprentice(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void masteryLevelsUpWithUse(GameTestHelper helper) {
+        GrimoriaScenarios.masteryLevelsUpWithUse(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void altarStudyConsumesTomeAndLearns(GameTestHelper helper) {
+        GrimoriaScenarios.altarStudyConsumesTomeAndLearns(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void altarImbuesUpToCapacity(GameTestHelper helper) {
+        GrimoriaScenarios.altarImbuesUpToCapacity(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void altarRefusesUnlearnedSpells(GameTestHelper helper) {
+        GrimoriaScenarios.altarRefusesUnlearnedSpells(helper);
+    }
+}

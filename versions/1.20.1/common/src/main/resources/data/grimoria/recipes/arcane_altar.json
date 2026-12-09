@@ -1,0 +1,24 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " E ",
+        "DOD",
+        "OOO"
+    ],
+    "key": {
+        "E": {
+            "item": "grimoria:ether_shard"
+        },
+        "D": {
+            "item": "grimoria:arcane_dust"
+        },
+        "O": {
+            "item": "minecraft:obsidian"
+        }
+    },
+    "result": {
+        "count": 1,
+        "item": "grimoria:arcane_altar"
+    }
+}
