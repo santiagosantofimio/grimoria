@@ -1,12 +1,19 @@
 package io.github.santiagosantofimio.grimoria.menu;
 
+import io.github.santiagosantofimio.grimoria.Feedback;
 import io.github.santiagosantofimio.grimoria.ModRegistries;
 import io.github.santiagosantofimio.grimoria.item.SpellTomeItem;
 import io.github.santiagosantofimio.grimoria.item.WandItem;
+import io.github.santiagosantofimio.grimoria.item.WandTier;
+import io.github.santiagosantofimio.grimoria.mana.MageGear;
+import io.github.santiagosantofimio.grimoria.mana.ManaSync;
+import io.github.santiagosantofimio.grimoria.spell.Mastery;
 import io.github.santiagosantofimio.grimoria.spell.Spell;
 import io.github.santiagosantofimio.grimoria.spell.SpellbookStorage;
 import io.github.santiagosantofimio.grimoria.spell.Spells;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -30,6 +37,14 @@ public class AltarMenu extends AbstractContainerMenu {
     public static final int WAND_SLOT = 1;
     public static final int STUDY_BUTTON = 0;
 
+    public static final int TOME_X = 12;
+    public static final int TOME_Y = 30;
+    public static final int WAND_X = 12;
+    public static final int WAND_Y = 74;
+    public static final int INVENTORY_X = 44;
+    public static final int INVENTORY_Y = 142;
+    public static final int HOTBAR_Y = 200;
+
     private final Container container = new SimpleContainer(2) {
         @Override
         public void setChanged() {
@@ -40,7 +55,9 @@ public class AltarMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final Player player;
     private final DataSlot learnedMask = DataSlot.standalone();
-    private final DataSlot imbuedMask = DataSlot.standalone();
+    private final List<DataSlot> uses = new ArrayList<>();
+    private final List<DataSlot> costs = new ArrayList<>();
+    private final List<DataSlot> cooldowns = new ArrayList<>();
 
     public AltarMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, ContainerLevelAccess.NULL);
@@ -50,13 +67,13 @@ public class AltarMenu extends AbstractContainerMenu {
         super(ModRegistries.ALTAR_MENU.get(), containerId);
         this.access = access;
         this.player = inventory.player;
-        addSlot(new Slot(container, TOME_SLOT, 26, 24) {
+        addSlot(new Slot(container, TOME_SLOT, TOME_X, TOME_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof SpellTomeItem;
             }
         });
-        addSlot(new Slot(container, WAND_SLOT, 26, 54) {
+        addSlot(new Slot(container, WAND_SLOT, WAND_X, WAND_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof WandItem;
@@ -69,53 +86,67 @@ public class AltarMenu extends AbstractContainerMenu {
         });
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
+                addSlot(new Slot(inventory, column + row * 9 + 9, INVENTORY_X + column * 18, INVENTORY_Y + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 8 + column * 18, 142));
+            addSlot(new Slot(inventory, column, INVENTORY_X + column * 18, HOTBAR_Y));
         }
         addDataSlot(learnedMask);
-        addDataSlot(imbuedMask);
+        for (int i = 0; i < Spells.ALL.size(); i++) {
+            uses.add(addDataSlot(DataSlot.standalone()));
+            costs.add(addDataSlot(DataSlot.standalone()));
+            cooldowns.add(addDataSlot(DataSlot.standalone()));
+        }
     }
 
     public boolean isLearned(int spellIndex) {
         return (learnedMask.get() & (1 << spellIndex)) != 0;
     }
 
-    public boolean isImbued(int spellIndex) {
-        return (imbuedMask.get() & (1 << spellIndex)) != 0;
+    public int uses(int spellIndex) {
+        return uses.get(spellIndex).get();
     }
 
-    public boolean hasWand() {
-        return container.getItem(WAND_SLOT).getItem() instanceof WandItem;
+    public int cost(int spellIndex) {
+        return costs.get(spellIndex).get();
     }
 
-    private void refreshMasks() {
+    public int cooldownTicks(int spellIndex) {
+        return cooldowns.get(spellIndex).get();
+    }
+
+    public ItemStack tome() {
+        return slots.get(TOME_SLOT).getItem();
+    }
+
+    public ItemStack wand() {
+        return slots.get(WAND_SLOT).getItem();
+    }
+
+    private void refreshData() {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
         SpellbookStorage book = SpellbookStorage.get(serverPlayer.level());
+        WandTier tier = wand().getItem() instanceof WandItem item ? item.tier() : WandTier.APPRENTICE;
         int learned = 0;
         for (int i = 0; i < Spells.ALL.size(); i++) {
-            if (book.isLearned(serverPlayer, Spells.ALL.get(i).id())) {
+            Spell spell = Spells.ALL.get(i);
+            if (book.isLearned(serverPlayer, spell.id())) {
                 learned |= 1 << i;
             }
-        }
-        int imbued = 0;
-        for (String id : WandItem.imbuedSpells(container.getItem(WAND_SLOT))) {
-            int index = Spells.indexOf(id);
-            if (index >= 0) {
-                imbued |= 1 << index;
-            }
+            double cost = spell.stats().manaCost() * tier.costMultiplier() * Mastery.costMultiplier(book.level(serverPlayer, spell.id())) * MageGear.costMultiplier(serverPlayer);
+            uses.get(i).set(Math.min(Short.MAX_VALUE, book.uses(serverPlayer, spell.id())));
+            costs.get(i).set((int) Math.min(Short.MAX_VALUE, Math.ceil(cost)));
+            cooldowns.get(i).set((int) Math.min(Short.MAX_VALUE, Math.round(spell.stats().cooldownTicks() * tier.cooldownMultiplier())));
         }
         learnedMask.set(learned);
-        imbuedMask.set(imbued);
     }
 
     @Override
     public void broadcastChanges() {
-        refreshMasks();
+        refreshData();
         super.broadcastChanges();
     }
 
@@ -139,42 +170,62 @@ public class AltarMenu extends AbstractContainerMenu {
         if (!(tome.getItem() instanceof SpellTomeItem)) {
             return false;
         }
-        Optional<Spell> spell = Spells.byId(SpellTomeItem.spellId(tome));
-        if (spell.isEmpty()) {
+        Optional<Spell> found = Spells.byId(SpellTomeItem.spellId(tome));
+        if (found.isEmpty()) {
             return false;
         }
-        SpellbookStorage book = SpellbookStorage.get(serverPlayer.level());
-        if (!book.learn(serverPlayer, spell.get().id())) {
-            serverPlayer.displayClientMessage(Component.translatable("message.grimoria.already_known", spell.get().displayName()), true);
+        Spell spell = found.get();
+        ServerLevel level = serverPlayer.level();
+        if (!SpellbookStorage.get(level).learn(serverPlayer, spell.id())) {
+            Feedback.fail(serverPlayer, Component.translatable("message.grimoria.already_known", spell.coloredName()));
             return false;
         }
         tome.shrink(1);
         container.setChanged();
-        serverPlayer.displayClientMessage(Component.translatable("message.grimoria.learned", spell.get().displayName()), false);
-        serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        Feedback.success(serverPlayer, Component.translatable("message.grimoria.learned", spell.coloredName()));
+        if (imbue(container.getItem(WAND_SLOT), spell)) {
+            Feedback.hint(serverPlayer, Component.translatable("message.grimoria.learned.imbued"));
+        } else {
+            Feedback.hint(serverPlayer, Component.translatable("message.grimoria.learned.next"));
+        }
+        level.playSound(null, serverPlayer.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.sendParticles(ParticleTypes.ENCHANT, serverPlayer.getX(), serverPlayer.getY() + 2.0, serverPlayer.getZ(), 40, 0.5, 0.4, 0.5, 0.6);
+        ManaSync.send(serverPlayer);
+        return true;
+    }
+
+    private boolean imbue(ItemStack wandStack, Spell spell) {
+        if (!(wandStack.getItem() instanceof WandItem wand)) {
+            return false;
+        }
+        List<String> imbued = new ArrayList<>(WandItem.imbuedSpells(wandStack));
+        if (imbued.contains(spell.id()) || imbued.size() >= wand.tier().capacity()) {
+            return false;
+        }
+        imbued.add(spell.id());
+        wandStack.set(ModRegistries.IMBUED_SPELLS.get(), List.copyOf(imbued));
+        wandStack.set(ModRegistries.SELECTED_SPELL.get(), imbued.size() - 1);
+        container.setChanged();
         return true;
     }
 
     private boolean toggleImbue(ServerPlayer serverPlayer, Spell spell) {
         ItemStack wandStack = container.getItem(WAND_SLOT);
-        if (!(wandStack.getItem() instanceof WandItem wand)) {
+        if (!(wandStack.getItem() instanceof WandItem)) {
             return false;
         }
-        SpellbookStorage book = SpellbookStorage.get(serverPlayer.level());
-        if (!book.isLearned(serverPlayer, spell.id())) {
+        if (!SpellbookStorage.get(serverPlayer.level()).isLearned(serverPlayer, spell.id())) {
             return false;
         }
         List<String> imbued = new ArrayList<>(WandItem.imbuedSpells(wandStack));
-        if (!imbued.remove(spell.id())) {
-            if (imbued.size() >= wand.tier().capacity()) {
-                serverPlayer.displayClientMessage(Component.translatable("message.grimoria.wand_full"), true);
-                return false;
-            }
-            imbued.add(spell.id());
+        if (imbued.remove(spell.id())) {
+            wandStack.set(ModRegistries.IMBUED_SPELLS.get(), List.copyOf(imbued));
+            wandStack.set(ModRegistries.SELECTED_SPELL.get(), 0);
+            container.setChanged();
+        } else if (!imbue(wandStack, spell)) {
+            Feedback.fail(serverPlayer, Component.translatable("message.grimoria.wand_full"));
+            return false;
         }
-        wandStack.set(ModRegistries.IMBUED_SPELLS.get(), List.copyOf(imbued));
-        wandStack.set(ModRegistries.SELECTED_SPELL.get(), 0);
-        container.setChanged();
         serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 1.0F);
         return true;
     }

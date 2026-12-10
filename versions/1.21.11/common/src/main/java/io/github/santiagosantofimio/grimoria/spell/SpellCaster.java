@@ -1,9 +1,11 @@
 package io.github.santiagosantofimio.grimoria.spell;
 
 import io.github.santiagosantofimio.grimoria.item.WandTier;
+import io.github.santiagosantofimio.grimoria.mana.MageGear;
 import io.github.santiagosantofimio.grimoria.mana.ManaPool;
 import io.github.santiagosantofimio.grimoria.mana.ManaStorage;
 import io.github.santiagosantofimio.grimoria.mana.ManaSync;
+import io.github.santiagosantofimio.grimoria.Feedback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,28 +20,29 @@ public final class SpellCaster {
     public static int tryCast(ServerPlayer player, ServerLevel level, Spell spell, WandTier tier) {
         SpellbookStorage book = SpellbookStorage.get(level);
         if (!book.isLearned(player, spell.id())) {
-            player.displayClientMessage(Component.translatable("message.grimoria.not_learned", spell.displayName()), true);
+            Feedback.fail(player, Component.translatable("message.grimoria.not_learned", spell.coloredName()));
             return FAILED;
         }
         SpellStats stats = spell.stats();
         int masteryLevel = book.level(player, spell.id());
-        double cost = stats.manaCost() * tier.costMultiplier() * Mastery.costMultiplier(masteryLevel);
+        double cost = stats.manaCost() * tier.costMultiplier() * Mastery.costMultiplier(masteryLevel) * MageGear.costMultiplier(player);
         ManaPool pool = ManaStorage.get(level).poolOf(player);
         if (pool.mana() < cost) {
-            player.displayClientMessage(Component.translatable("message.grimoria.no_mana", spell.displayName(), (int) Math.ceil(cost), (int) pool.mana()), true);
+            Feedback.fail(player, Component.translatable("message.grimoria.no_mana", spell.coloredName(), (int) Math.ceil(cost), (int) pool.mana()));
+            ManaSync.send(player, pool);
             return FAILED;
         }
         double power = stats.power() * tier.powerMultiplier() * Mastery.powerMultiplier(masteryLevel);
         CastResult result = spell.cast(player, level, power, stats);
         if (result == CastResult.NO_EFFECT) {
-            player.displayClientMessage(Component.translatable("message.grimoria.no_effect", spell.displayName()), true);
+            Feedback.fail(player, Component.translatable("message.grimoria.no_effect." + spell.id(), spell.coloredName()));
             return FAILED;
         }
         pool.trySpend(cost, level.getGameTime());
         int uses = book.addUse(player, spell.id());
         int newLevel = Mastery.levelFor(uses);
         if (newLevel > masteryLevel) {
-            player.displayClientMessage(Component.translatable("message.grimoria.mastery_up", spell.displayName(), newLevel), false);
+            Feedback.celebrate(player, Component.translatable("message.grimoria.mastery_up", spell.coloredName(), newLevel));
         }
         ManaSync.send(player, pool);
         return Math.max(1, (int) Math.round(stats.cooldownTicks() * tier.cooldownMultiplier()));

@@ -23,6 +23,7 @@ public final class SpellbookStorage extends SavedData {
     private static final String ID = "id";
     private static final String LEARNED = "learned";
     private static final String USES = "uses";
+    private static final String GUIDE = "guide";
 
     private static final Codec<SpellbookStorage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Entry.CODEC.listOf().fieldOf(PLAYERS).forGetter(SpellbookStorage::entries)).apply(instance, SpellbookStorage::fromEntries));
@@ -34,6 +35,7 @@ public final class SpellbookStorage extends SavedData {
     private static final class Book {
         private final Set<String> learned = new HashSet<>();
         private final Map<String, Integer> uses = new HashMap<>();
+        private boolean guideGiven;
     }
 
     public static SpellbookStorage get(ServerLevel level) {
@@ -65,6 +67,16 @@ public final class SpellbookStorage extends SavedData {
         return removed;
     }
 
+    public boolean claimGuide(ServerPlayer player) {
+        Book book = book(player.getUUID());
+        if (book.guideGiven) {
+            return false;
+        }
+        book.guideGiven = true;
+        setDirty();
+        return true;
+    }
+
     public int uses(ServerPlayer player, String spellId) {
         return book(player.getUUID()).uses.getOrDefault(spellId, 0);
     }
@@ -82,7 +94,7 @@ public final class SpellbookStorage extends SavedData {
 
     private List<Entry> entries() {
         List<Entry> result = new ArrayList<>();
-        books.forEach((id, book) -> result.add(new Entry(id, new ArrayList<>(book.learned), new HashMap<>(book.uses))));
+        books.forEach((id, book) -> result.add(new Entry(id, new ArrayList<>(book.learned), new HashMap<>(book.uses), book.guideGiven)));
         return result;
     }
 
@@ -92,15 +104,17 @@ public final class SpellbookStorage extends SavedData {
             Book book = storage.book(entry.id());
             book.learned.addAll(entry.learned());
             book.uses.putAll(entry.uses());
+            book.guideGiven = entry.guide();
         }
         return storage;
     }
 
-    private record Entry(UUID id, List<String> learned, Map<String, Integer> uses) {
+    private record Entry(UUID id, List<String> learned, Map<String, Integer> uses, boolean guide) {
 
         private static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf(ID).forGetter(Entry::id),
                 Codec.STRING.listOf().fieldOf(LEARNED).forGetter(Entry::learned),
-                Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf(USES).forGetter(Entry::uses)).apply(instance, Entry::new));
+                Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf(USES).forGetter(Entry::uses),
+                Codec.BOOL.optionalFieldOf(GUIDE, false).forGetter(Entry::guide)).apply(instance, Entry::new));
     }
 }

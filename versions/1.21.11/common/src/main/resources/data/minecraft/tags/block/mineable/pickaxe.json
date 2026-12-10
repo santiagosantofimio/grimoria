@@ -3,6 +3,13 @@
     "values": [
         "grimoria:ether_ore",
         "grimoria:deepslate_ether_ore",
-        "grimoria:arcane_altar"
+        "grimoria:arcane_altar",
+        "grimoria:arcane_bricks",
+        "grimoria:chiseled_arcane_bricks",
+        "grimoria:arcane_brick_stairs",
+        "grimoria:arcane_brick_slab",
+        "grimoria:arcane_brick_wall",
+        "grimoria:ether_block",
+        "grimoria:mana_obelisk"
     ]
 }

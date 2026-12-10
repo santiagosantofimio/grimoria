@@ -1,0 +1,14 @@
+{
+    "layers": {
+        "humanoid": [
+            {
+                "texture": "grimoria:mage"
+            }
+        ],
+        "humanoid_leggings": [
+            {
+                "texture": "grimoria:mage"
+            }
+        ]
+    }
+}
