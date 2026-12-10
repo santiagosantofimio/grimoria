@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.item;
 
+import io.github.santiagosantofimio.grimoria.Feedback;
 import io.github.santiagosantofimio.grimoria.ModRegistries;
 import io.github.santiagosantofimio.grimoria.mana.ManaSync;
 import io.github.santiagosantofimio.grimoria.spell.Spell;
@@ -9,6 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -39,13 +42,26 @@ public class WandItem extends Item {
         return stack.getOrDefault(ModRegistries.IMBUED_SPELLS.get(), List.of());
     }
 
+    public static int selectedIndex(ItemStack stack) {
+        List<String> imbued = imbuedSpells(stack);
+        return imbued.isEmpty() ? 0 : Math.floorMod(stack.getOrDefault(ModRegistries.SELECTED_SPELL.get(), 0), imbued.size());
+    }
+
     public static Optional<Spell> selectedSpell(ItemStack stack) {
         List<String> imbued = imbuedSpells(stack);
-        if (imbued.isEmpty()) {
-            return Optional.empty();
+        return imbued.isEmpty() ? Optional.empty() : Spells.byId(imbued.get(selectedIndex(stack)));
+    }
+
+    public static boolean cycleHeld(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof WandItem)) {
+            stack = player.getOffhandItem();
         }
-        int index = Math.floorMod(stack.getOrDefault(ModRegistries.SELECTED_SPELL.get(), 0), imbued.size());
-        return Spells.byId(imbued.get(index));
+        if (!(stack.getItem() instanceof WandItem)) {
+            return false;
+        }
+        cycleSpell(stack, player, player.isShiftKeyDown() ? -1 : 1);
+        return true;
     }
 
     @Override
@@ -53,7 +69,7 @@ public class WandItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
             if (player.isShiftKeyDown()) {
-                cycleSpell(stack, serverPlayer);
+                cycleSpell(stack, serverPlayer, 1);
             } else {
                 castSelected(stack, serverPlayer, serverLevel);
             }
@@ -64,7 +80,8 @@ public class WandItem extends Item {
     private void castSelected(ItemStack stack, ServerPlayer player, ServerLevel level) {
         Optional<Spell> spell = selectedSpell(stack);
         if (spell.isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("message.grimoria.empty_wand"));
+            Feedback.fail(player, Component.translatable("message.grimoria.empty_wand"));
+            Feedback.hint(player, Component.translatable("message.grimoria.empty_wand.hint"));
             return;
         }
         int cooldown = SpellCaster.tryCast(player, level, spell.get(), tier);
@@ -73,24 +90,30 @@ public class WandItem extends Item {
         }
     }
 
-    private static void cycleSpell(ItemStack stack, ServerPlayer player) {
+    private static void cycleSpell(ItemStack stack, ServerPlayer player, int step) {
         List<String> imbued = imbuedSpells(stack);
         if (imbued.size() > 1) {
-            int next = Math.floorMod(stack.getOrDefault(ModRegistries.SELECTED_SPELL.get(), 0) + 1, imbued.size());
+            int next = Math.floorMod(selectedIndex(stack) + step, imbued.size());
             stack.set(ModRegistries.SELECTED_SPELL.get(), next);
+            if (player.connection != null) {
+                Feedback.chime(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.0F + next * 0.12F);
+            }
         }
         ManaSync.send(player);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.grimoria.capacity", imbuedSpells(stack).size(), tier.capacity()).withStyle(ChatFormatting.GRAY));
-        Optional<Spell> spell = selectedSpell(stack);
-        if (spell.isPresent()) {
-            tooltip.accept(Component.translatable("tooltip.grimoria.selected_spell", spell.get().displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
-        } else {
+        List<String> imbued = imbuedSpells(stack);
+        tooltip.accept(Component.translatable("tooltip.grimoria.capacity", imbued.size(), tier.capacity()).withStyle(ChatFormatting.GRAY));
+        for (int i = 0; i < imbued.size(); i++) {
+            String marker = i == selectedIndex(stack) ? "▶ " : "   ";
+            Spells.byId(imbued.get(i)).ifPresent(spell -> tooltip.accept(Component.literal(marker).append(spell.coloredName())));
+        }
+        if (imbued.isEmpty()) {
             tooltip.accept(Component.translatable("tooltip.grimoria.no_spells").withStyle(ChatFormatting.DARK_GRAY));
         }
-        tooltip.accept(Component.translatable("tooltip.grimoria.how_to").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("tooltip.grimoria.how_to.cast").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("tooltip.grimoria.how_to.cycle", Component.keybind("key.grimoria.cycle_spell")).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

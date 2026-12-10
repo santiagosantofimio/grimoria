@@ -43,6 +43,10 @@ public final class ManaPool {
         return true;
     }
 
+    public void restore(double amount) {
+        mana = Math.max(0.0, Math.min(max, mana + amount));
+    }
+
     public double mana() {
         return mana;
     }

@@ -40,7 +40,7 @@ public final class ManaStorage extends SavedData {
         long now = player.level().getGameTime();
         GrimoriaConfig config = GrimoriaConfig.get();
         ManaPool pool = pools.computeIfAbsent(player.getUUID(), id -> new ManaPool(config.manaMax(), config.manaRegenPerTick(), config.manaMax(), now));
-        pool.configure(config.manaMax(), config.manaRegenPerTick());
+        pool.configure(config.manaMax() + MageGear.maxBonus(player), config.manaRegenPerTick() + MageGear.regenBonus(player));
         pool.update(now);
         setDirty();
         return pool;
@@ -55,7 +55,7 @@ public final class ManaStorage extends SavedData {
     private static ManaStorage fromEntries(List<Entry> entries) {
         ManaStorage storage = new ManaStorage();
         for (Entry entry : entries) {
-            storage.pools.put(entry.id(), new ManaPool(ManaPool.DEFAULT_MAX, ManaPool.DEFAULT_REGEN_PER_TICK, entry.mana(), entry.tick()));
+            storage.pools.put(entry.id(), new ManaPool(Double.MAX_VALUE, ManaPool.DEFAULT_REGEN_PER_TICK, entry.mana(), entry.tick()));
         }
         return storage;
     }

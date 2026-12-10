@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": [
+        "C C",
+        "CCC",
+        "CCC"
+    ],
+    "key": {
+        "C": "grimoria:mage_cloth"
+    },
+    "result": {
+        "id": "grimoria:mage_robe",
+        "count": 1
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "group": "grimoria_tomes",
+    "ingredients": [
+        "minecraft:book",
+        "grimoria:arcane_dust",
+        "grimoria:arcane_dust",
+        "minecraft:blaze_powder"
+    ],
+    "result": {
+        "id": "grimoria:spell_tome",
+        "count": 1,
+        "components": {
+            "grimoria:tome_spell": "fire_dart"
+        }
+    }
+}

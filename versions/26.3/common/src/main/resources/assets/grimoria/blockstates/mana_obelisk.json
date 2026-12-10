@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "charged=true": {
+            "model": "grimoria:block/mana_obelisk"
+        },
+        "charged=false": {
+            "model": "grimoria:block/mana_obelisk_off"
+        }
+    }
+}

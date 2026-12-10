@@ -1,0 +1,14 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "building",
+    "pattern": [
+        "BBB"
+    ],
+    "key": {
+        "B": "grimoria:arcane_bricks"
+    },
+    "result": {
+        "id": "grimoria:arcane_brick_slab",
+        "count": 6
+    }
+}

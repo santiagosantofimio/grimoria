@@ -1,6 +1,12 @@
 package io.github.santiagosantofimio.grimoria.block;
 
+import io.github.santiagosantofimio.grimoria.ModContent;
+import io.github.santiagosantofimio.grimoria.entity.WardenSummoning;
 import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -16,6 +22,17 @@ public class AltarBlock extends Block {
 
     public AltarBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(ModContent.ARCANE_SEAL.get())) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+            WardenSummoning.attempt(serverLevel, serverPlayer, pos, stack);
+        }
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
     @Override

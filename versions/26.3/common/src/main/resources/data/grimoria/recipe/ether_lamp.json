@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "building",
+    "pattern": [
+        " E ",
+        "EGE",
+        " E "
+    ],
+    "key": {
+        "E": "grimoria:ether_shard",
+        "G": "minecraft:glowstone"
+    },
+    "result": {
+        "id": "grimoria:ether_lamp",
+        "count": 1
+    }
+}

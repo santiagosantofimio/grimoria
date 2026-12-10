@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.platform;
 
+import net.minecraft.world.item.CreativeModeTab;
 import io.github.santiagosantofimio.grimoria.platform.services.IPlatformHelper;
 import net.neoforged.fml.loading.FMLPaths;
 import java.nio.file.Path;
@@ -29,5 +30,10 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public Path configDir() {
         return FMLPaths.CONFIGDIR.get();
+    }
+
+    @Override
+    public CreativeModeTab.Builder creativeTabBuilder() {
+        return CreativeModeTab.builder();
     }
 }

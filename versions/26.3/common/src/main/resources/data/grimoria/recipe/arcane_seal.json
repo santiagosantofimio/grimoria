@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " W ",
+        "WEW",
+        " W "
+    ],
+    "key": {
+        "W": "grimoria:wisp_essence",
+        "E": "grimoria:ether_block"
+    },
+    "result": {
+        "id": "grimoria:arcane_seal",
+        "count": 1
+    }
+}

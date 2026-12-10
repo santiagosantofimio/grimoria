@@ -1,5 +1,21 @@
 package io.github.santiagosantofimio.grimoria;
 
+import java.util.Optional;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import io.github.santiagosantofimio.grimoria.entity.Wisp;
+import io.github.santiagosantofimio.grimoria.entity.WardenSummoning;
+import io.github.santiagosantofimio.grimoria.entity.GrimoireWarden;
+import io.github.santiagosantofimio.grimoria.block.ManaObeliskBlock;
+import io.github.santiagosantofimio.grimoria.spell.Spells;
+import io.github.santiagosantofimio.grimoria.spell.Spell;
+import io.github.santiagosantofimio.grimoria.item.SpellTomeItem;
 import io.github.santiagosantofimio.grimoria.item.WandItem;
 import io.github.santiagosantofimio.grimoria.mana.ManaPool;
 import io.github.santiagosantofimio.grimoria.mana.ManaStorage;
@@ -226,6 +242,113 @@ public final class GrimoriaScenarios {
         menu.getSlot(AltarMenu.WAND_SLOT).set(new ItemStack(ModRegistries.APPRENTICE_WAND.get()));
         menu.clickMenuButton(player, 1);
         helper.assertTrue(WandItem.imbuedSpells(menu.getSlot(AltarMenu.WAND_SLOT).getItem()).isEmpty(), "unlearned spell is not imbued");
+        helper.succeed();
+    }
+
+    public static void altarStudyImbuesTheWandWaiting(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        AltarMenu menu = new AltarMenu(1, player.getInventory());
+        menu.getSlot(AltarMenu.TOME_SLOT).set(tome("aegis"));
+        menu.getSlot(AltarMenu.WAND_SLOT).set(new ItemStack(ModRegistries.APPRENTICE_WAND.get()));
+        menu.clickMenuButton(player, AltarMenu.STUDY_BUTTON);
+        ItemStack wand = menu.getSlot(AltarMenu.WAND_SLOT).getItem();
+        helper.assertTrue(WandItem.imbuedSpells(wand).equals(List.of("aegis")), "studied spell goes into the wand");
+        helper.succeed();
+    }
+
+    public static void cycleKeyChangesHeldWandOnly(GameTestHelper helper) {
+        ServerPlayer player = armed(helper, ModRegistries.APPRENTICE_WAND.get(), "fire_dart", "remedy");
+        helper.assertTrue(WandItem.cycleHeld(player), "held wand cycles");
+        helper.assertTrue(WandItem.selectedSpell(player.getMainHandItem()).orElseThrow().id().equals("remedy"), "moved to remedy");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(!WandItem.cycleHeld(player), "nothing to cycle without a wand");
+        helper.succeed();
+    }
+
+    public static void everySpellHasATomeRecipe(GameTestHelper helper) {
+        for (Spell spell : Spells.ALL) {
+            ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Constants.id("tome_" + spell.id()));
+            Optional<RecipeHolder<?>> found = helper.getLevel().getServer().getRecipeManager().byKey(key);
+            helper.assertTrue(found.isPresent(), "missing tome recipe for " + spell.id());
+            ItemStack result = ((CraftingRecipe) found.orElseThrow().value()).assemble(CraftingInput.EMPTY);
+            helper.assertTrue(SpellTomeItem.spellId(result).equals(spell.id()), "tome recipe must carry " + spell.id());
+        }
+        helper.succeed();
+    }
+
+    public static void elixirRestoresMana(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        ManaStorage.get(helper.getLevel()).poolOf(player).trySpend(80.0, helper.getLevel().getGameTime());
+        ItemStack elixir = new ItemStack(ModContent.MANA_ELIXIR.get());
+        elixir.getItem().finishUsingItem(elixir, helper.getLevel(), player);
+        helper.assertTrue(Math.abs(mana(helper, player) - 70.0) < 0.5, "elixir restores 50 mana");
+        helper.succeed();
+    }
+
+    public static void robesRaiseMaximumMana(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModContent.MAGE_HOOD.get()));
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModContent.MAGE_ROBE.get()));
+        double max = ManaStorage.get(helper.getLevel()).poolOf(player).max();
+        helper.assertTrue(Math.abs(max - 150.0) < 0.5, "two pieces add 50 max mana, got " + max);
+        helper.succeed();
+    }
+
+    public static void familiarSummonsOnlyOneWisp(GameTestHelper helper) {
+        ServerPlayer player = armed(helper, ModRegistries.APPRENTICE_WAND.get(), "familiar");
+        cast(helper, player);
+        player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(player.getMainHandItem()));
+        cast(helper, player);
+        List<Wisp> wisps = helper.getLevel().getEntitiesOfClass(Wisp.class, player.getBoundingBox().inflate(8.0), wisp -> wisp.isOwnedBy(player.getUUID()));
+        helper.assertTrue(wisps.size() == 1, "one familiar per caster, got " + wisps.size());
+        helper.assertTrue(Math.abs(mana(helper, player) - 55.0) < 1.0, "only the first cast is paid");
+        wisps.forEach(Wisp::discard);
+        helper.succeed();
+    }
+
+    public static void chainLightningJumpsBetweenMobs(GameTestHelper helper) {
+        ServerPlayer player = armed(helper, ModRegistries.APPRENTICE_WAND.get(), "chain_lightning");
+        Zombie first = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 2, 5));
+        Zombie second = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 2, 6));
+        float before = second.getHealth();
+        cast(helper, player);
+        helper.assertTrue(first.getHealth() < first.getMaxHealth(), "aimed zombie is struck");
+        helper.assertTrue(second.getHealth() < before, "lightning jumps to the neighbour");
+        helper.succeed();
+    }
+
+    public static void sealSummonsTheWarden(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper);
+        BlockPos altar = new BlockPos(4, 2, 4);
+        helper.setBlock(altar, ModRegistries.ARCANE_ALTAR.get());
+        ItemStack seal = new ItemStack(ModContent.ARCANE_SEAL.get());
+        boolean summoned = WardenSummoning.attempt(helper.getLevel(), player, helper.absolutePos(altar), seal);
+        List<GrimoireWarden> wardens = helper.getLevel().getEntitiesOfClass(GrimoireWarden.class, player.getBoundingBox().inflate(16.0));
+        wardens.forEach(GrimoireWarden::discard);
+        helper.assertTrue(summoned && wardens.size() == 1, "seal wakes one warden");
+        helper.succeed();
+    }
+
+    public static void obeliskRefillsManaOnce(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BlockPos pos = new BlockPos(4, 2, 3);
+        helper.setBlock(pos, ModContent.MANA_OBELISK.get());
+        ManaStorage.get(helper.getLevel()).poolOf(player).trySpend(90.0, helper.getLevel().getGameTime());
+        helper.useBlock(pos, player);
+        helper.assertTrue(Math.abs(mana(helper, player) - 85.0) < 0.5, "obelisk restores 75 mana");
+        helper.assertTrue(!helper.getBlockState(pos).getValue(ManaObeliskBlock.CHARGED), "obelisk is spent");
+        helper.succeed();
+    }
+
+    public static void lootAndRecipeDataIsLoaded(GameTestHelper helper) {
+        for (String table : List.of("entities/wisp", "entities/rogue_mage", "entities/grimoire_warden", "chests/ruined_tower", "chests/tome_pool", "blocks/moonbloom_crop")) {
+            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Constants.id(table));
+            helper.assertTrue(helper.getLevel().getServer().reloadableRegistries().getLootTable(key) != LootTable.EMPTY, "missing loot table " + table);
+        }
+        long recipes = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+                .filter(holder -> holder.id().identifier().getNamespace().equals(Constants.MOD_ID)).count();
+        helper.assertTrue(recipes == 37, "expected 37 recipes, got " + recipes);
         helper.succeed();
     }
 }
