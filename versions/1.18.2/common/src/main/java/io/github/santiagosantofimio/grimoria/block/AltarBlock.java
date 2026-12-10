@@ -1,7 +1,13 @@
 package io.github.santiagosantofimio.grimoria.block;
 
 import net.minecraft.network.chat.TranslatableComponent;
+import io.github.santiagosantofimio.grimoria.ModContent;
+import io.github.santiagosantofimio.grimoria.entity.WardenSummoning;
 import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +28,13 @@ public class AltarBlock extends Block {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(ModContent.ARCANE_SEAL.get())) {
+            if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+                WardenSummoning.attempt(serverLevel, serverPlayer, pos, held);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!level.isClientSide) {
             player.openMenu(new SimpleMenuProvider(
                     (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),

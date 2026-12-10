@@ -69,6 +69,72 @@
                             "tag": "{grimoria:{tome_spell:\"aegis\"}}"
                         }
                     ]
+                },
+                {
+                    "type": "minecraft:item",
+                    "name": "grimoria:spell_tome",
+                    "weight": 1,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_nbt",
+                            "tag": "{grimoria:{tome_spell:\"chain_lightning\"}}"
+                        }
+                    ]
+                },
+                {
+                    "type": "minecraft:item",
+                    "name": "grimoria:spell_tome",
+                    "weight": 2,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_nbt",
+                            "tag": "{grimoria:{tome_spell:\"life_drain\"}}"
+                        }
+                    ]
+                },
+                {
+                    "type": "minecraft:item",
+                    "name": "grimoria:spell_tome",
+                    "weight": 2,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_nbt",
+                            "tag": "{grimoria:{tome_spell:\"roots\"}}"
+                        }
+                    ]
+                },
+                {
+                    "type": "minecraft:item",
+                    "name": "grimoria:spell_tome",
+                    "weight": 3,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_nbt",
+                            "tag": "{grimoria:{tome_spell:\"feather\"}}"
+                        }
+                    ]
+                },
+                {
+                    "type": "minecraft:item",
+                    "name": "grimoria:spell_tome",
+                    "weight": 3,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_nbt",
+                            "tag": "{grimoria:{tome_spell:\"magnet\"}}"
+                        }
+                    ]
+                },
+                {
+                    "type": "minecraft:item",
+                    "name": "grimoria:spell_tome",
+                    "weight": 1,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_nbt",
+                            "tag": "{grimoria:{tome_spell:\"familiar\"}}"
+                        }
+                    ]
                 }
             ]
         }

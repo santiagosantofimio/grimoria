@@ -4,17 +4,21 @@ import io.github.santiagosantofimio.grimoria.Constants;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-public record ManaSyncPayload(double mana, double max, double regenPerTick) {
+import java.util.List;
+
+public record ManaSyncPayload(double mana, double max, double regenPerTick, List<Integer> costTenths, int learnedMask) {
 
     public static final ResourceLocation ID = Constants.id("mana_sync");
 
     public static ManaSyncPayload read(FriendlyByteBuf buffer) {
-        return new ManaSyncPayload(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+        return new ManaSyncPayload(buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readList(FriendlyByteBuf::readVarInt), buffer.readVarInt());
     }
 
     public void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(mana);
         buffer.writeDouble(max);
         buffer.writeDouble(regenPerTick);
+        buffer.writeCollection(costTenths, FriendlyByteBuf::writeVarInt);
+        buffer.writeVarInt(learnedMask);
     }
 }

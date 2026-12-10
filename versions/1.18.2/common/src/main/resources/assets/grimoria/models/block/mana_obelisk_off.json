@@ -1,0 +1,105 @@
+{
+    "parent": "minecraft:block/block",
+    "textures": {
+        "all": "grimoria:block/mana_obelisk_off",
+        "particle": "grimoria:block/arcane_bricks"
+    },
+    "elements": [
+        {
+            "from": [
+                2,
+                0,
+                2
+            ],
+            "to": [
+                14,
+                4,
+                14
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#all"
+                },
+                "south": {
+                    "texture": "#all"
+                },
+                "east": {
+                    "texture": "#all"
+                },
+                "west": {
+                    "texture": "#all"
+                },
+                "up": {
+                    "texture": "#all"
+                },
+                "down": {
+                    "texture": "#all"
+                }
+            }
+        },
+        {
+            "from": [
+                4,
+                4,
+                4
+            ],
+            "to": [
+                12,
+                14,
+                12
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#all"
+                },
+                "south": {
+                    "texture": "#all"
+                },
+                "east": {
+                    "texture": "#all"
+                },
+                "west": {
+                    "texture": "#all"
+                },
+                "up": {
+                    "texture": "#all"
+                },
+                "down": {
+                    "texture": "#all"
+                }
+            }
+        },
+        {
+            "from": [
+                5,
+                14,
+                5
+            ],
+            "to": [
+                11,
+                16,
+                11
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#all"
+                },
+                "south": {
+                    "texture": "#all"
+                },
+                "east": {
+                    "texture": "#all"
+                },
+                "west": {
+                    "texture": "#all"
+                },
+                "up": {
+                    "texture": "#all"
+                },
+                "down": {
+                    "texture": "#all"
+                }
+            }
+        }
+    ]
+}

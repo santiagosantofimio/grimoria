@@ -90,6 +90,7 @@ public final class ModRegistries {
                 stacks.add(new ItemStack(DEEPSLATE_ETHER_ORE_ITEM.get()));
                 stacks.add(new ItemStack(ETHER_SHARD.get()));
                 stacks.add(new ItemStack(ARCANE_DUST.get()));
+                ModContent.TAB_ITEMS.forEach(item -> stacks.add(new ItemStack(item.get())));
                 for (Spell spell : Spells.ALL) {
                     ItemStack tome = new ItemStack(SPELL_TOME.get());
                     StackData.setTomeSpell(tome, spell.id());

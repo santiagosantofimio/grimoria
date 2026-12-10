@@ -1,6 +1,11 @@
 package io.github.santiagosantofimio.grimoria.worldgen;
 
+import io.github.santiagosantofimio.grimoria.ModContent;
 import io.github.santiagosantofimio.grimoria.ModRegistries;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
+import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.features.OreFeatures;
@@ -20,6 +25,7 @@ import java.util.List;
 public final class ModWorldgen {
 
     private static Holder<PlacedFeature> etherOre;
+    private static Holder<PlacedFeature> ruinedTower;
 
     private ModWorldgen() {
     }
@@ -37,5 +43,18 @@ public final class ModWorldgen {
                     BiomeFilter.biome());
         }
         return etherOre;
+    }
+
+    public static synchronized Holder<PlacedFeature> ruinedTower() {
+        if (ruinedTower == null) {
+            Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> configured = FeatureUtils.register("grimoria:ruined_tower",
+                    ModContent.RUINED_TOWER.get(), NoneFeatureConfiguration.INSTANCE);
+            ruinedTower = PlacementUtils.register("grimoria:ruined_tower", configured,
+                    RarityFilter.onAverageOnceEvery(220),
+                    InSquarePlacement.spread(),
+                    HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
+                    BiomeFilter.biome());
+        }
+        return ruinedTower;
     }
 }

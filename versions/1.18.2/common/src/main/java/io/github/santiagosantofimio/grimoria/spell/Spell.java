@@ -28,4 +28,16 @@ public abstract class Spell {
     public final Component displayName() {
         return new TranslatableComponent("spell.grimoria." + id());
     }
+
+    public final int color() {
+        return defaults.color();
+    }
+
+    public final Component coloredName() {
+        return new TranslatableComponent("spell.grimoria." + id()).withStyle(style -> style.withColor(defaults.color()));
+    }
+
+    public final Component description() {
+        return new TranslatableComponent("spell.grimoria." + id() + ".desc");
+    }
 }

@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.santiagosantofimio.grimoria.config.GrimoriaConfig;
+import io.github.santiagosantofimio.grimoria.mana.ManaSync;
 import io.github.santiagosantofimio.grimoria.spell.Spell;
 import io.github.santiagosantofimio.grimoria.spell.SpellbookStorage;
 import io.github.santiagosantofimio.grimoria.spell.Spells;
@@ -57,6 +58,7 @@ public final class GrimoriaCommands {
             SpellbookStorage book = SpellbookStorage.get(player.getLevel());
             boolean result = learn ? book.learn(player, spellId) : book.forget(player, spellId);
             if (result) {
+                ManaSync.send(player);
                 changed++;
                 String key = learn ? "commands.grimoria.learned" : "commands.grimoria.forgot";
                 context.getSource().sendSuccess(new TranslatableComponent(key, player.getDisplayName(), spell.get().displayName()), true);
