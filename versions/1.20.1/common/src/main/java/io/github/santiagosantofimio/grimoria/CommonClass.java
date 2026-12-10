@@ -7,6 +7,8 @@ public class CommonClass {
 
     public static void init() {
         GrimoriaConfig.load();
+        ModEntities.init();
+        ModContent.init();
         ModRegistries.init();
         Constants.LOG.info("Grimoria cargado en {} ({})", Services.PLATFORM.getPlatformName(), Services.PLATFORM.getEnvironmentName());
     }

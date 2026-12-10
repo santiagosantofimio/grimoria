@@ -85,4 +85,54 @@ public class GrimoriaGameTests implements FabricGameTest {
     public static void altarRefusesUnlearnedSpells(GameTestHelper helper) {
         GrimoriaScenarios.altarRefusesUnlearnedSpells(helper);
     }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void altarStudyImbuesTheWandWaiting(GameTestHelper helper) {
+        GrimoriaScenarios.altarStudyImbuesTheWandWaiting(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void cycleKeyChangesHeldWandOnly(GameTestHelper helper) {
+        GrimoriaScenarios.cycleKeyChangesHeldWandOnly(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void everySpellHasATomeRecipe(GameTestHelper helper) {
+        GrimoriaScenarios.everySpellHasATomeRecipe(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void elixirRestoresMana(GameTestHelper helper) {
+        GrimoriaScenarios.elixirRestoresMana(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void robesRaiseMaximumMana(GameTestHelper helper) {
+        GrimoriaScenarios.robesRaiseMaximumMana(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void familiarSummonsOnlyOneWisp(GameTestHelper helper) {
+        GrimoriaScenarios.familiarSummonsOnlyOneWisp(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void chainLightningJumpsBetweenMobs(GameTestHelper helper) {
+        GrimoriaScenarios.chainLightningJumpsBetweenMobs(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void sealSummonsTheWarden(GameTestHelper helper) {
+        GrimoriaScenarios.sealSummonsTheWarden(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void obeliskRefillsManaOnce(GameTestHelper helper) {
+        GrimoriaScenarios.obeliskRefillsManaOnce(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void lootAndRecipeDataIsLoaded(GameTestHelper helper) {
+        GrimoriaScenarios.lootAndRecipeDataIsLoaded(helper);
+    }
 }

@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "building",
+    "pattern": [
+        "B  ",
+        "BB ",
+        "BBB"
+    ],
+    "key": {
+        "B": {
+            "item": "grimoria:arcane_bricks"
+        }
+    },
+    "result": {
+        "count": 4,
+        "item": "grimoria:arcane_brick_stairs"
+    }
+}

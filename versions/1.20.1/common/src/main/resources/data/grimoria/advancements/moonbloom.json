@@ -1,0 +1,32 @@
+{
+    "display": {
+        "icon": {
+            "item": "grimoria:moonbloom"
+        },
+        "title": {
+            "translate": "advancements.grimoria.moonbloom.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.moonbloom.description"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "has_moonbloom": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:moonbloom"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:ether"
+}

@@ -1,0 +1,23 @@
+{
+    "type": "grimoria:tome",
+    "category": "misc",
+    "ingredients": [
+        {
+            "item": "minecraft:book"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        },
+        {
+            "item": "minecraft:phantom_membrane"
+        }
+    ],
+    "result": {
+        "count": 1,
+        "item": "grimoria:spell_tome"
+    },
+    "spell": "feather"
+}

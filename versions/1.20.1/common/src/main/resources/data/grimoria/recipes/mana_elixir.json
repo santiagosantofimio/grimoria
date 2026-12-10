@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+            "item": "minecraft:glass_bottle"
+        },
+        {
+            "item": "grimoria:moonbloom"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        }
+    ],
+    "result": {
+        "count": 1,
+        "item": "grimoria:mana_elixir"
+    }
+}

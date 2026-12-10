@@ -77,7 +77,7 @@ public final class ModRegistries {
 
     public static final Supplier<CreativeModeTab> MAIN_TAB = Services.REGISTRAR.register(
             BuiltInRegistries.CREATIVE_MODE_TAB, Constants.id("main"),
-            () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            () -> Services.PLATFORM.creativeTabBuilder()
                     .title(Component.translatable("itemGroup.grimoria.main"))
                     .icon(() -> new ItemStack(APPRENTICE_WAND.get()))
                     .displayItems((parameters, output) -> {
@@ -89,6 +89,7 @@ public final class ModRegistries {
                         output.accept(DEEPSLATE_ETHER_ORE_ITEM.get());
                         output.accept(ETHER_SHARD.get());
                         output.accept(ARCANE_DUST.get());
+                        ModContent.TAB_ITEMS.forEach(item -> output.accept(item.get()));
                         for (Spell spell : Spells.ALL) {
                             ItemStack tome = new ItemStack(SPELL_TOME.get());
                             StackData.setTomeSpell(tome, spell.id());
