@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "building",
+    "pattern": [
+        "EEE",
+        "EEE",
+        "EEE"
+    ],
+    "key": {
+        "E": {
+            "item": "grimoria:ether_shard"
+        }
+    },
+    "result": {
+        "id": "grimoria:ether_block",
+        "count": 1
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+            "item": "minecraft:wheat_seeds"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        }
+    ],
+    "result": {
+        "id": "grimoria:moonbloom_seeds",
+        "count": 1
+    }
+}

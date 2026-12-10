@@ -1,0 +1,32 @@
+{
+    "display": {
+        "icon": {
+            "id": "grimoria:mana_elixir"
+        },
+        "title": {
+            "translate": "advancements.grimoria.elixir.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.elixir.description"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "has_mana_elixir": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:mana_elixir"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:moonbloom"
+}

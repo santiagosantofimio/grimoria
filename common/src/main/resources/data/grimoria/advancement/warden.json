@@ -1,0 +1,34 @@
+{
+    "display": {
+        "icon": {
+            "id": "grimoria:arcane_heart"
+        },
+        "title": {
+            "translate": "advancements.grimoria.warden.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.warden.description"
+        },
+        "frame": "challenge",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "killed": {
+            "trigger": "minecraft:player_killed_entity",
+            "conditions": {
+                "entity": [
+                    {
+                        "condition": "minecraft:entity_properties",
+                        "entity": "this",
+                        "predicate": {
+                            "type": "grimoria:grimoire_warden"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:altar"
+}

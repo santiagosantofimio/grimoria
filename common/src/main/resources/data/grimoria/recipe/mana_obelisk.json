@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " L ",
+        " B ",
+        "BBB"
+    ],
+    "key": {
+        "L": {
+            "item": "grimoria:ether_lamp"
+        },
+        "B": {
+            "item": "grimoria:arcane_bricks"
+        }
+    },
+    "result": {
+        "id": "grimoria:mana_obelisk",
+        "count": 1
+    }
+}

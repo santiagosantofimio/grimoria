@@ -1,0 +1,32 @@
+{
+    "display": {
+        "icon": {
+            "id": "grimoria:archmage_scepter"
+        },
+        "title": {
+            "translate": "advancements.grimoria.scepter.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.scepter.description"
+        },
+        "frame": "challenge",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "has_archmage_scepter": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:archmage_scepter"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:warden"
+}

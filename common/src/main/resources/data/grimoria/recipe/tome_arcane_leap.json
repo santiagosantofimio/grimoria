@@ -1,0 +1,26 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "group": "grimoria_tomes",
+    "ingredients": [
+        {
+            "item": "minecraft:book"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        },
+        {
+            "item": "minecraft:ender_pearl"
+        }
+    ],
+    "result": {
+        "id": "grimoria:spell_tome",
+        "count": 1,
+        "components": {
+            "grimoria:tome_spell": "arcane_leap"
+        }
+    }
+}

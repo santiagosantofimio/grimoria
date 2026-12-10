@@ -1,0 +1,13 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+            "item": "grimoria:ether_block"
+        }
+    ],
+    "result": {
+        "id": "grimoria:ether_shard",
+        "count": 9
+    }
+}

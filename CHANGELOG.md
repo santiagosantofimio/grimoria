@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.1.0
+
+### Nuevo
+
+- Seis hechizos más, doce en total: Rayo en cadena, Drenaje vital, Raíces, Paso de pluma, Imán y Familiar.
+- Cetro del archimago, que admite ocho hechizos.
+- Grimorio: libro guía ilustrado que se entrega al entrar por primera vez.
+- Criaturas: fuego fatuo, hechicero renegado y el jefe Guardián del Grimorio, que se invoca con un sello arcano sobre el altar.
+- Torres en ruinas con altar, cofre de tomos y obelisco de maná.
+- Túnicas de mago, elixires de maná y cultivo de flor lunar.
+- Obelisco de maná y bloques de construcción arcanos.
+- Recetas para fabricar los tomos.
+- Pestaña propia en el inventario creativo.
+- Tecla R para cambiar de hechizo (con Shift, al revés).
+- Logros nuevos.
+- Opción `giveGuideOnFirstJoin` en la configuración.
+
+### Cambios
+
+- La barra de maná pasa abajo a la derecha y muestra el icono de cada hechizo.
+- Pantalla del altar rediseñada, con una tarjeta por hechizo.
+- Mensajes más claros cuando un lanzamiento falla.
+
+### Correcciones
+
+- Formato del paquete de recursos y datos corregido en Minecraft 1.21.11, 26.1.2 y 26.3.
+
 ## 1.0.0
 
 - Maná por jugador con barra en pantalla.

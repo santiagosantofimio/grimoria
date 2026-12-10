@@ -19,6 +19,10 @@ public final class Mastery {
         return 1;
     }
 
+    public static int usesFor(int level) {
+        return level >= 3 ? LEVEL_THREE_USES : level == 2 ? LEVEL_TWO_USES : 0;
+    }
+
     public static double powerMultiplier(int level) {
         return 1.0 + 0.25 * (Math.max(1, Math.min(MAX_LEVEL, level)) - 1);
     }
