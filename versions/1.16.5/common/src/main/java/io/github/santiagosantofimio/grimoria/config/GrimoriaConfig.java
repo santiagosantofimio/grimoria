@@ -28,6 +28,7 @@ public final class GrimoriaConfig {
     private final double manaMax;
     private final double manaRegenPerTick;
     private final boolean spellsDamagePlayers;
+    private final boolean giveGuideOnFirstJoin;
     private final double tomeLootChance;
     private final Map<String, SpellStats> spellOverrides = new HashMap<>();
 
@@ -37,6 +38,8 @@ public final class GrimoriaConfig {
         this.manaRegenPerTick = nonNegative(mana.get("regenPerTick"), 0.1);
         JsonElement damage = json.get("spellsDamagePlayers");
         this.spellsDamagePlayers = damage != null && damage.isJsonPrimitive() && damage.getAsJsonPrimitive().isBoolean() && damage.getAsBoolean();
+        JsonElement guide = json.get("giveGuideOnFirstJoin");
+        this.giveGuideOnFirstJoin = guide == null || !guide.isJsonPrimitive() || !guide.getAsJsonPrimitive().isBoolean() || guide.getAsBoolean();
         this.tomeLootChance = Math.min(1.0, nonNegative(json.get("tomeLootChance"), 0.12));
         JsonObject spells = json.getAsJsonObject("spells");
         if (spells != null) {
@@ -100,6 +103,10 @@ public final class GrimoriaConfig {
         return tomeLootChance;
     }
 
+    public boolean giveGuideOnFirstJoin() {
+        return giveGuideOnFirstJoin;
+    }
+
     public boolean spellsDamagePlayers() {
         return spellsDamagePlayers;
     }
@@ -158,6 +165,7 @@ public final class GrimoriaConfig {
         mana.addProperty("regenPerTick", 0.1);
         root.add("mana", mana);
         root.addProperty("spellsDamagePlayers", false);
+        root.addProperty("giveGuideOnFirstJoin", true);
         root.addProperty("tomeLootChance", 0.12);
         JsonObject spells = new JsonObject();
         for (SpellDefaults.Entry entry : SpellDefaults.ALL) {

@@ -20,9 +20,7 @@
             "conditions": {
                 "items": [
                     {
-                        "items": [
-                            "grimoria:master_staff"
-                        ]
+                        "item": "grimoria:master_staff"
                     }
                 ]
             }

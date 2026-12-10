@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.spell;
 
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.TranslatableComponent;
 import io.github.santiagosantofimio.grimoria.config.GrimoriaConfig;
 import io.github.santiagosantofimio.grimoria.config.SpellDefaults;
@@ -27,5 +28,17 @@ public abstract class Spell {
 
     public final Component displayName() {
         return new TranslatableComponent("spell.grimoria." + id());
+    }
+
+    public final int color() {
+        return defaults.color();
+    }
+
+    public final Component coloredName() {
+        return new TranslatableComponent("spell.grimoria." + id()).withStyle(style -> style.withColor(TextColor.fromRgb(defaults.color())));
+    }
+
+    public final Component description() {
+        return new TranslatableComponent("spell.grimoria." + id() + ".desc");
     }
 }

@@ -2,6 +2,8 @@ package io.github.santiagosantofimio.grimoria.platform;
 
 import io.github.santiagosantofimio.grimoria.Constants;
 import io.github.santiagosantofimio.grimoria.client.ClientMana;
+import io.github.santiagosantofimio.grimoria.item.WandItem;
+import io.github.santiagosantofimio.grimoria.network.CycleSpellPayload;
 import io.github.santiagosantofimio.grimoria.network.ManaSyncPayload;
 import io.github.santiagosantofimio.grimoria.platform.services.INetwork;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +28,18 @@ public class ForgeNetwork implements INetwork {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientMana.onSync(payload)));
             context.get().setPacketHandled(true);
         });
+        CHANNEL.registerMessage(1, CycleSpellPayload.class, CycleSpellPayload::write, CycleSpellPayload::read, (payload, context) -> {
+            context.get().enqueueWork(() -> {
+                if (context.get().getSender() != null) {
+                    WandItem.cycleHeld(context.get().getSender());
+                }
+            });
+            context.get().setPacketHandled(true);
+        });
+    }
+
+    public static void sendCycleSpell() {
+        CHANNEL.sendToServer(CycleSpellPayload.INSTANCE);
     }
 
     @Override

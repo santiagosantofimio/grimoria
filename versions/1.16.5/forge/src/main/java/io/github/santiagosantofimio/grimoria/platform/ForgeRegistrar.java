@@ -4,6 +4,9 @@ import io.github.santiagosantofimio.grimoria.platform.services.IRegistrar;
 import io.github.santiagosantofimio.grimoria.registry.RegistryEntry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -58,6 +61,15 @@ public class ForgeRegistrar implements IRegistrar {
         }
         if (registry == Registry.MENU) {
             return MenuType.class;
+        }
+        if (registry == Registry.ENTITY_TYPE) {
+            return EntityType.class;
+        }
+        if (registry == Registry.FEATURE) {
+            return Feature.class;
+        }
+        if (registry == Registry.RECIPE_SERIALIZER) {
+            return RecipeSerializer.class;
         }
         throw new IllegalArgumentException("Unsupported registry " + registry.key());
     }

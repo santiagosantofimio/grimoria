@@ -21,6 +21,7 @@ public final class SpellbookStorage extends SavedData {
     private static final String ID = "id";
     private static final String LEARNED = "learned";
     private static final String USES = "uses";
+    private static final String GUIDE = "guide";
 
     public SpellbookStorage() {
         super(NAME);
@@ -31,6 +32,7 @@ public final class SpellbookStorage extends SavedData {
     private static final class Book {
         private final Set<String> learned = new HashSet<>();
         private final Map<String, Integer> uses = new HashMap<>();
+        private boolean guideGiven;
     }
 
     public static SpellbookStorage get(ServerLevel level) {
@@ -62,6 +64,16 @@ public final class SpellbookStorage extends SavedData {
         return removed;
     }
 
+    public boolean claimGuide(ServerPlayer player) {
+        Book book = book(player.getUUID());
+        if (book.guideGiven) {
+            return false;
+        }
+        book.guideGiven = true;
+        setDirty();
+        return true;
+    }
+
     public int uses(ServerPlayer player, String spellId) {
         return book(player.getUUID()).uses.getOrDefault(spellId, 0);
     }
@@ -87,6 +99,7 @@ public final class SpellbookStorage extends SavedData {
             for (int j = 0; j < learned.size(); j++) {
                 book.learned.add(learned.getString(j));
             }
+            book.guideGiven = entry.getBoolean(GUIDE);
             CompoundTag uses = entry.getCompound(USES);
             for (String key : uses.getAllKeys()) {
                 book.uses.put(key, uses.getInt(key));
@@ -106,6 +119,7 @@ public final class SpellbookStorage extends SavedData {
             CompoundTag uses = new CompoundTag();
             book.uses.forEach(uses::putInt);
             entry.put(USES, uses);
+            entry.putBoolean(GUIDE, book.guideGiven);
             players.add(entry);
         });
         tag.put(PLAYERS, players);

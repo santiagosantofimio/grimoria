@@ -8,7 +8,9 @@ public final class Spells {
 
     public static final List<Spell> ALL = Arrays.asList(
             new FireDartSpell(), new FrostNovaSpell(), new ArcaneLeapSpell(),
-            new RemedySpell(), new GustSpell(), new AegisSpell());
+            new RemedySpell(), new GustSpell(), new AegisSpell(),
+            new ChainLightningSpell(), new LifeDrainSpell(), new RootsSpell(),
+            new FeatherSpell(), new MagnetSpell(), new FamiliarSpell());
 
     private Spells() {
     }

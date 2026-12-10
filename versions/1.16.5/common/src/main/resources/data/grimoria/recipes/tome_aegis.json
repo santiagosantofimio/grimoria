@@ -1,0 +1,24 @@
+{
+    "type": "grimoria:tome",
+    "category": "misc",
+    "group": "grimoria_tomes",
+    "ingredients": [
+        {
+            "item": "minecraft:book"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        },
+        {
+            "item": "grimoria:arcane_dust"
+        },
+        {
+            "item": "minecraft:golden_apple"
+        }
+    ],
+    "result": {
+        "count": 1,
+        "item": "grimoria:spell_tome"
+    },
+    "spell": "aegis"
+}
