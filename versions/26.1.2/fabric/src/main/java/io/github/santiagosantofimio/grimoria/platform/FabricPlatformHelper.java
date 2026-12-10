@@ -1,5 +1,7 @@
 package io.github.santiagosantofimio.grimoria.platform;
 
+import net.minecraft.world.item.CreativeModeTab;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import io.github.santiagosantofimio.grimoria.platform.services.IPlatformHelper;
 
 import java.nio.file.Path;
@@ -27,5 +29,10 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
+    }
+
+    @Override
+    public CreativeModeTab.Builder creativeTabBuilder() {
+        return FabricCreativeModeTab.builder();
     }
 }

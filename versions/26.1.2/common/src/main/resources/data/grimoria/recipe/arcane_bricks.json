@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "building",
+    "pattern": [
+        " S ",
+        "SDS",
+        " S "
+    ],
+    "key": {
+        "S": "minecraft:stone_bricks",
+        "D": "grimoria:arcane_dust"
+    },
+    "result": {
+        "id": "grimoria:arcane_bricks",
+        "count": 4
+    }
+}

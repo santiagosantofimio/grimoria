@@ -1,0 +1,68 @@
+{
+    "display": {
+        "icon": {
+            "id": "grimoria:mage_robe"
+        },
+        "title": {
+            "translate": "advancements.grimoria.robes.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.robes.description"
+        },
+        "frame": "goal",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "has_mage_hood": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:mage_hood"
+                        ]
+                    }
+                ]
+            }
+        },
+        "has_mage_robe": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:mage_robe"
+                        ]
+                    }
+                ]
+            }
+        },
+        "has_mage_leggings": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:mage_leggings"
+                        ]
+                    }
+                ]
+            }
+        },
+        "has_mage_boots": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "grimoria:mage_boots"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "parent": "grimoria:moonbloom"
+}

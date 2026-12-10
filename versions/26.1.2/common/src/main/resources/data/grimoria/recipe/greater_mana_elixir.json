@@ -1,0 +1,13 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        "grimoria:mana_elixir",
+        "grimoria:moonbloom",
+        "grimoria:wisp_essence"
+    ],
+    "result": {
+        "id": "grimoria:greater_mana_elixir",
+        "count": 1
+    }
+}

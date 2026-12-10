@@ -30,6 +30,7 @@ public class SpellTomeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.grimoria.tome").withStyle(ChatFormatting.DARK_GRAY));
+        Spells.byId(spellId(stack)).ifPresent(spell -> tooltip.accept(spell.description().copy().withStyle(ChatFormatting.GRAY)));
+        tooltip.accept(Component.translatable("tooltip.grimoria.tome").withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

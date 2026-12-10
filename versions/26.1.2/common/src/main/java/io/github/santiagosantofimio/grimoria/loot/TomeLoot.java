@@ -34,6 +34,12 @@ public final class TomeLoot {
         WEIGHTS.put("remedy", 3);
         WEIGHTS.put("gust", 2);
         WEIGHTS.put("aegis", 1);
+        WEIGHTS.put("chain_lightning", 1);
+        WEIGHTS.put("life_drain", 2);
+        WEIGHTS.put("roots", 2);
+        WEIGHTS.put("feather", 3);
+        WEIGHTS.put("magnet", 3);
+        WEIGHTS.put("familiar", 1);
     }
 
     private TomeLoot() {

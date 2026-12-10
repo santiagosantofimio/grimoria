@@ -1,5 +1,8 @@
 package io.github.santiagosantofimio.grimoria.platform.services;
 
+import net.minecraft.world.item.CreativeModeTab;
+
+
 import java.nio.file.Path;
 
 public interface IPlatformHelper {
@@ -15,4 +18,7 @@ public interface IPlatformHelper {
     default String getEnvironmentName() {
         return isDevelopmentEnvironment() ? "development" : "production";
     }
+
+    CreativeModeTab.Builder creativeTabBuilder();
+
 }

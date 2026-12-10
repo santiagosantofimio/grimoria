@@ -84,4 +84,54 @@ public class GrimoriaGameTests {
     public void altarRefusesUnlearnedSpells(GameTestHelper helper) {
         GrimoriaScenarios.altarRefusesUnlearnedSpells(helper);
     }
+
+    @GameTest
+    public void altarStudyImbuesTheWandWaiting(GameTestHelper helper) {
+        GrimoriaScenarios.altarStudyImbuesTheWandWaiting(helper);
+    }
+
+    @GameTest
+    public void cycleKeyChangesHeldWandOnly(GameTestHelper helper) {
+        GrimoriaScenarios.cycleKeyChangesHeldWandOnly(helper);
+    }
+
+    @GameTest
+    public void everySpellHasATomeRecipe(GameTestHelper helper) {
+        GrimoriaScenarios.everySpellHasATomeRecipe(helper);
+    }
+
+    @GameTest
+    public void elixirRestoresMana(GameTestHelper helper) {
+        GrimoriaScenarios.elixirRestoresMana(helper);
+    }
+
+    @GameTest
+    public void robesRaiseMaximumMana(GameTestHelper helper) {
+        GrimoriaScenarios.robesRaiseMaximumMana(helper);
+    }
+
+    @GameTest
+    public void familiarSummonsOnlyOneWisp(GameTestHelper helper) {
+        GrimoriaScenarios.familiarSummonsOnlyOneWisp(helper);
+    }
+
+    @GameTest
+    public void chainLightningJumpsBetweenMobs(GameTestHelper helper) {
+        GrimoriaScenarios.chainLightningJumpsBetweenMobs(helper);
+    }
+
+    @GameTest
+    public void sealSummonsTheWarden(GameTestHelper helper) {
+        GrimoriaScenarios.sealSummonsTheWarden(helper);
+    }
+
+    @GameTest
+    public void obeliskRefillsManaOnce(GameTestHelper helper) {
+        GrimoriaScenarios.obeliskRefillsManaOnce(helper);
+    }
+
+    @GameTest
+    public void lootAndRecipeDataIsLoaded(GameTestHelper helper) {
+        GrimoriaScenarios.lootAndRecipeDataIsLoaded(helper);
+    }
 }

@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": [
+        "  H",
+        " M ",
+        "E  "
+    ],
+    "key": {
+        "H": "grimoria:arcane_heart",
+        "M": "grimoria:master_staff",
+        "E": "grimoria:ether_block"
+    },
+    "result": {
+        "id": "grimoria:archmage_scepter",
+        "count": 1
+    }
+}
