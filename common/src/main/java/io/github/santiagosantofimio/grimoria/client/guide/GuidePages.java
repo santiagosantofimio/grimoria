@@ -2,6 +2,10 @@ package io.github.santiagosantofimio.grimoria.client.guide;
 
 import com.mojang.math.Axis;
 import io.github.santiagosantofimio.grimoria.Constants;
+import io.github.santiagosantofimio.grimoria.ModContent;
+import io.github.santiagosantofimio.grimoria.ModRegistries;
+import io.github.santiagosantofimio.grimoria.config.GrimoriaConfig;
+import io.github.santiagosantofimio.grimoria.ritual.Ritual;
 import io.github.santiagosantofimio.grimoria.client.ClientMana;
 import io.github.santiagosantofimio.grimoria.client.SpellIcons;
 import io.github.santiagosantofimio.grimoria.spell.Spell;
@@ -168,6 +172,36 @@ public final class GuidePages {
                 if (i < steps.size() - 1) {
                     graphics.fill(x + 10, rowY + 24, x + 12, rowY + 33, 0x80795A36);
                 }
+            }
+        };
+    }
+
+    public static GuidePage ritual(Ritual ritual) {
+        return (graphics, canvas, x, y) -> {
+            Font font = canvas.font();
+            heading(graphics, font, Component.translatable("ritual.grimoria." + ritual.id()), x, y);
+            int middle = x + GuidePage.WIDTH / 2;
+            List<ItemStack> offerings = new ArrayList<>();
+            ritual.ingredients().forEach(item -> offerings.add(new ItemStack(item)));
+            if (ritual.needsRobe()) {
+                offerings.add(0, new ItemStack(ModContent.MAGE_ROBE.get()));
+            }
+            int[][] spots = {{0, -26}, {26, 0}, {0, 26}, {-26, 0}};
+            int centre = y + 56;
+            graphics.fill(middle - 1, centre - 26, middle + 1, centre + 26, 0x40795A36);
+            graphics.fill(middle - 26, centre - 1, middle + 26, centre + 1, 0x40795A36);
+            graphics.fill(middle - 10, centre - 10, middle + 10, centre + 10, 0xFF5B2C86);
+            canvas.item(graphics, new ItemStack(ModRegistries.ARCANE_ALTAR_ITEM.get()), middle - 8, centre - 8);
+            for (int i = 0; i < spots.length; i++) {
+                int slotX = middle + spots[i][0] - 9;
+                int slotY = centre + spots[i][1] - 9;
+                graphics.fill(slotX, slotY, slotX + 18, slotY + 18, 0xFFE4CFA0);
+                canvas.item(graphics, offerings.get(i), slotX + 1, slotY + 1);
+            }
+            centered(graphics, font, Component.translatable("guide.grimoria.ritual_cost", Math.round(GrimoriaConfig.get().ritualManaCost(ritual))), x, y + 96, INK_SOFT);
+            List<FormattedCharSequence> lines = font.split(Component.translatable("ritual.grimoria." + ritual.id() + ".text"), GuidePage.WIDTH);
+            for (int i = 0; i < Math.min(5, lines.size()); i++) {
+                graphics.drawString(font, lines.get(i), x, y + 109 + i * LINE, INK, false);
             }
         };
     }

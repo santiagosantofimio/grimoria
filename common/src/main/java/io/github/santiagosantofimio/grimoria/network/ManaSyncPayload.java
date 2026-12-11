@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 import java.util.List;
 
-public record ManaSyncPayload(double mana, double max, double regenPerTick, List<Integer> costTenths, int learnedMask) implements CustomPacketPayload {
+public record ManaSyncPayload(double mana, double max, double regenPerTick, List<Integer> costTenths, int learnedMask, List<Double> tuning) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<ManaSyncPayload> TYPE = new CustomPacketPayload.Type<>(Constants.id("mana_sync"));
 
@@ -18,6 +18,7 @@ public record ManaSyncPayload(double mana, double max, double regenPerTick, List
             ByteBufCodecs.DOUBLE, ManaSyncPayload::regenPerTick,
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), ManaSyncPayload::costTenths,
             ByteBufCodecs.VAR_INT, ManaSyncPayload::learnedMask,
+            ByteBufCodecs.DOUBLE.apply(ByteBufCodecs.list()), ManaSyncPayload::tuning,
             ManaSyncPayload::new);
 
     @Override

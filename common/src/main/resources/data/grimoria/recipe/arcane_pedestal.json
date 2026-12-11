@@ -1,0 +1,20 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " E ",
+        "BBB"
+    ],
+    "key": {
+        "E": {
+            "item": "grimoria:ether_shard"
+        },
+        "B": {
+            "item": "grimoria:arcane_bricks"
+        }
+    },
+    "result": {
+        "id": "grimoria:arcane_pedestal",
+        "count": 1
+    }
+}

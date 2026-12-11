@@ -1,0 +1,24 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        "DMD",
+        "MEM",
+        "DMD"
+    ],
+    "key": {
+        "D": {
+            "item": "grimoria:arcane_dust"
+        },
+        "M": {
+            "item": "minecraft:feather"
+        },
+        "E": {
+            "item": "grimoria:ether_shard"
+        }
+    },
+    "result": {
+        "id": "grimoria:wind_core",
+        "count": 1
+    }
+}

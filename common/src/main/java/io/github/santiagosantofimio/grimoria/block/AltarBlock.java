@@ -2,7 +2,10 @@ package io.github.santiagosantofimio.grimoria.block;
 
 import io.github.santiagosantofimio.grimoria.ModContent;
 import io.github.santiagosantofimio.grimoria.entity.WardenSummoning;
+import io.github.santiagosantofimio.grimoria.item.WandItem;
 import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
+import io.github.santiagosantofimio.grimoria.ritual.Rituals;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +30,13 @@ public class AltarBlock extends Block {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof WandItem) {
+            if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
+                    && !Rituals.attempt(serverLevel, serverPlayer, pos)) {
+                open(level, pos, player);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!stack.is(ModContent.ARCANE_SEAL.get())) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
@@ -39,10 +49,19 @@ public class AltarBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.openMenu(new SimpleMenuProvider(
-                    (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
-                    Component.translatable("container.grimoria.altar")));
+            open(level, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        Rituals.tick(level, pos);
+    }
+
+    private static void open(Level level, BlockPos pos, Player player) {
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
+                Component.translatable("container.grimoria.altar")));
     }
 }

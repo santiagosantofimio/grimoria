@@ -1,5 +1,11 @@
 package io.github.santiagosantofimio.grimoria;
 
+import io.github.santiagosantofimio.grimoria.block.PedestalBlockEntity;
+import io.github.santiagosantofimio.grimoria.item.CoreType;
+import io.github.santiagosantofimio.grimoria.item.MageArmorItem;
+import io.github.santiagosantofimio.grimoria.ritual.Rituals;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.resources.ResourceKey;
@@ -342,7 +348,191 @@ public final class GrimoriaScenarios {
             helper.assertTrue(helper.getLevel().getServer().reloadableRegistries().getLootTable(key) != LootTable.EMPTY, "missing loot table " + table);
         }
         long recipes = helper.getLevel().getRecipeManager().getRecipeIds().filter(id -> id.getNamespace().equals(Constants.MOD_ID)).count();
-        helper.assertTrue(recipes == 37, "expected 37 recipes, got " + recipes);
+        helper.assertTrue(recipes == 42, "expected 42 recipes, got " + recipes);
         helper.succeed();
+    }
+
+    private static final BlockPos ALTAR = new BlockPos(4, 2, 4);
+    private static final List<BlockPos> PEDESTALS = List.of(new BlockPos(4, 2, 2), new BlockPos(6, 2, 4), new BlockPos(4, 2, 6), new BlockPos(2, 2, 4));
+
+    private static void circle(GameTestHelper helper, ItemStack... offerings) {
+        floor(helper);
+        helper.setBlock(ALTAR, ModRegistries.ARCANE_ALTAR.get());
+        for (int i = 0; i < PEDESTALS.size(); i++) {
+            helper.setBlock(PEDESTALS.get(i), ModContent.ARCANE_PEDESTAL.get());
+            if (i < offerings.length) {
+                pedestal(helper, i).setItem(offerings[i]);
+            }
+        }
+    }
+
+    private static PedestalBlockEntity pedestal(GameTestHelper helper, int index) {
+        return (PedestalBlockEntity) helper.getBlockEntity(PEDESTALS.get(index));
+    }
+
+    private static boolean perform(GameTestHelper helper, ServerPlayer player) {
+        return Rituals.attempt(helper.getLevel(), player, helper.absolutePos(ALTAR));
+    }
+
+    private static ItemStack of(Item item) {
+        return new ItemStack(item);
+    }
+
+    public static void crystalCoreLowersCost(GameTestHelper helper) {
+        ServerPlayer player = armed(helper, ModRegistries.APPRENTICE_WAND.get(), "remedy");
+        player.getMainHandItem().set(ModRegistries.WAND_CORE.get(), "crystal");
+        player.setHealth(6.0F);
+        cast(helper, player);
+        helper.assertTrue(Math.abs(mana(helper, player) - 85.0) < 0.5, "crystal core makes remedy cost 15");
+        helper.assertTrue(player.getHealth() > 12.8F && player.getHealth() < 13.6F, "crystal core heals 10 percent less");
+        helper.succeed();
+    }
+
+    public static void altarKeepsTheCoreInTheWand(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        AltarMenu menu = new AltarMenu(1, player.getInventory());
+        menu.getSlot(AltarMenu.WAND_SLOT).set(of(ModRegistries.APPRENTICE_WAND.get()));
+        menu.getSlot(AltarMenu.CORE_SLOT).set(of(ModContent.CRYSTAL_CORE.get()));
+        ItemStack wand = menu.getSlot(AltarMenu.WAND_SLOT).getItem();
+        helper.assertTrue(WandItem.core(wand) == CoreType.CRYSTAL, "socketed core is stored in the wand");
+        menu.getSlot(AltarMenu.WAND_SLOT).set(ItemStack.EMPTY);
+        helper.assertTrue(menu.core().isEmpty(), "core leaves with its wand");
+        menu.getSlot(AltarMenu.WAND_SLOT).set(wand);
+        helper.assertTrue(menu.core().is(ModContent.CRYSTAL_CORE.get()), "core shows again");
+        menu.removed(player);
+        helper.assertTrue(player.getInventory().countItem(ModContent.CRYSTAL_CORE.get()) == 0, "closing must not duplicate the core");
+        helper.assertTrue(player.getInventory().countItem(ModRegistries.APPRENTICE_WAND.get()) == 1, "wand comes back");
+        helper.succeed();
+    }
+
+    public static void shiftClickingTheWandKeepsOneCore(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        AltarMenu menu = new AltarMenu(1, player.getInventory());
+        menu.getSlot(AltarMenu.WAND_SLOT).set(of(ModRegistries.APPRENTICE_WAND.get()));
+        menu.getSlot(AltarMenu.CORE_SLOT).set(of(ModContent.TIME_CORE.get()));
+        menu.quickMoveStack(player, AltarMenu.WAND_SLOT);
+        helper.assertTrue(menu.core().isEmpty(), "core slot is cleared");
+        helper.assertTrue(player.getInventory().countItem(ModContent.TIME_CORE.get()) == 0, "no loose core");
+        boolean kept = player.getInventory().items.stream().anyMatch(stack -> WandItem.core(stack) == CoreType.TIME);
+        helper.assertTrue(kept, "wand keeps the core");
+        helper.succeed();
+    }
+
+    public static void takingTheCoreOutEmptiesTheWand(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        AltarMenu menu = new AltarMenu(1, player.getInventory());
+        ItemStack wand = of(ModRegistries.APPRENTICE_WAND.get());
+        wand.set(ModRegistries.WAND_CORE.get(), "ember");
+        menu.getSlot(AltarMenu.WAND_SLOT).set(wand);
+        menu.quickMoveStack(player, AltarMenu.CORE_SLOT);
+        helper.assertTrue(WandItem.core(wand) == CoreType.NONE, "wand is empty after taking the core");
+        helper.assertTrue(player.getInventory().countItem(ModContent.EMBER_CORE.get()) == 1, "player gets the core");
+        helper.succeed();
+    }
+
+    public static void pedestalHoldsAndReturnsAnItem(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper);
+        BlockPos pos = new BlockPos(4, 2, 3);
+        helper.setBlock(pos, ModContent.ARCANE_PEDESTAL.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FEATHER, 3));
+        helper.useBlock(pos, player);
+        PedestalBlockEntity pedestal = (PedestalBlockEntity) helper.getBlockEntity(pos);
+        helper.assertTrue(pedestal.item().is(Items.FEATHER) && pedestal.item().getCount() == 1, "one feather is offered");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.useBlock(pos, player);
+        helper.assertTrue(pedestal.item().isEmpty(), "empty hand takes it back");
+        helper.assertTrue(player.getInventory().countItem(Items.FEATHER) >= 1, "feather returns to the player");
+        helper.succeed();
+    }
+
+    public static void unknownOfferingsDoNothing(GameTestHelper helper) {
+        circle(helper, of(Items.DIRT), of(Items.FEATHER));
+        ServerPlayer player = player(helper);
+        helper.assertTrue(!perform(helper, player), "no ritual matches");
+        helper.assertTrue(pedestal(helper, 0).item().is(Items.DIRT), "offering stays");
+        helper.succeed();
+    }
+
+    public static void weaveRitualUpgradesTheRobe(GameTestHelper helper) {
+        circle(helper, of(ModContent.MAGE_ROBE.get()), of(ModContent.ETHER_BLOCK_ITEM.get()), of(ModRegistries.ARCANE_DUST.get()), of(ModContent.WISP_ESSENCE.get()));
+        ServerPlayer player = player(helper);
+        helper.assertTrue(perform(helper, player), "weaving starts");
+        helper.assertTrue(!pedestal(helper, 1).item().isEmpty(), "nothing is consumed at the start");
+        helper.runAfterDelay(80, () -> {
+            ItemStack robe = pedestal(helper, 0).item();
+            helper.assertTrue(MageArmorItem.isUpgraded(robe), "robe is upgraded and stays on its pedestal");
+            helper.assertTrue(pedestal(helper, 1).item().isEmpty() && pedestal(helper, 3).item().isEmpty(), "offerings are consumed");
+            helper.assertTrue(mana(helper, player) < 40.0, "weaving costs 70 mana");
+            player.setItemSlot(EquipmentSlot.CHEST, robe.copy());
+            double max = ManaStorage.get(helper.getLevel()).poolOf(player).max();
+            helper.assertTrue(Math.abs(max - 140.0) < 0.5, "woven robe adds 40 max mana, got " + max);
+            helper.succeed();
+        });
+    }
+
+    public static void ritualWithoutManaKeepsOfferings(GameTestHelper helper) {
+        circle(helper, of(ModContent.MOONBLOOM.get()), of(Items.BONE_BLOCK), of(Items.WHEAT_SEEDS), of(ModRegistries.ARCANE_DUST.get()));
+        helper.setBlock(new BlockPos(5, 1, 5), Blocks.FARMLAND);
+        helper.setBlock(new BlockPos(5, 2, 5), Blocks.WHEAT);
+        ServerPlayer player = player(helper);
+        ManaStorage.get(helper.getLevel()).poolOf(player).trySpend(ManaPool.DEFAULT_MAX, helper.getLevel().getGameTime());
+        perform(helper, player);
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(pedestal(helper, 0).item().is(ModContent.MOONBLOOM.get()), "offerings stay without mana");
+            helper.succeed();
+        });
+    }
+
+    public static void harvestRitualGrowsCrops(GameTestHelper helper) {
+        circle(helper, of(ModContent.MOONBLOOM.get()), of(Items.BONE_BLOCK), of(Items.WHEAT_SEEDS), of(ModRegistries.ARCANE_DUST.get()));
+        BlockPos crop = new BlockPos(5, 2, 5);
+        helper.setBlock(crop.below(), Blocks.FARMLAND);
+        helper.setBlock(crop, Blocks.WHEAT);
+        ServerPlayer player = player(helper);
+        perform(helper, player);
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(helper.getBlockState(crop).getValue(CropBlock.AGE) >= 3, "wheat grows three stages");
+            helper.assertTrue(pedestal(helper, 0).item().isEmpty(), "offerings are consumed");
+            helper.succeed();
+        });
+    }
+
+    public static void callingRitualBringsWisps(GameTestHelper helper) {
+        circle(helper, of(ModRegistries.ARCANE_DUST.get()), of(ModRegistries.ARCANE_DUST.get()), of(ModContent.MOONBLOOM.get()), of(Items.GLOWSTONE_DUST));
+        ServerPlayer player = player(helper);
+        perform(helper, player);
+        helper.runAfterDelay(70, () -> {
+            List<Wisp> wisps = helper.getLevel().getEntitiesOfClass(Wisp.class, player.getBoundingBox().inflate(12.0), wisp -> !wisp.isFamiliar());
+            int found = wisps.size();
+            wisps.forEach(Wisp::discard);
+            helper.assertTrue(found >= 3, "three wisps answer, got " + found);
+            helper.succeed();
+        });
+    }
+
+    public static void skyRitualTurnsTheWeather(GameTestHelper helper) {
+        circle(helper, of(ModRegistries.ETHER_SHARD.get()), of(ModRegistries.ARCANE_DUST.get()), of(Items.INK_SAC), of(Items.FEATHER));
+        ServerPlayer player = player(helper);
+        helper.getLevel().setWeatherParameters(6000, 0, false, false);
+        perform(helper, player);
+        helper.runAfterDelay(70, () -> {
+            boolean raining = helper.getLevel().getLevelData().isRaining();
+            helper.getLevel().setWeatherParameters(6000, 0, false, false);
+            helper.assertTrue(raining, "rain was called");
+            helper.succeed();
+        });
+    }
+
+    public static void dawnRitualSkipsTheNight(GameTestHelper helper) {
+        circle(helper, of(ModContent.MOONBLOOM.get()), of(ModRegistries.ETHER_SHARD.get()), of(Items.GLOWSTONE_DUST), of(Items.CLOCK));
+        ServerPlayer player = player(helper);
+        helper.getLevel().setDayTime(18000L);
+        perform(helper, player);
+        helper.runAfterDelay(70, () -> {
+            long time = helper.getLevel().getDayTime() % 24000L;
+            helper.assertTrue(time < 200L, "it is dawn, got " + time);
+            helper.succeed();
+        });
     }
 }

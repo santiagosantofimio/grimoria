@@ -1,6 +1,8 @@
 package io.github.santiagosantofimio.grimoria.client;
 
+import io.github.santiagosantofimio.grimoria.ModContent;
 import io.github.santiagosantofimio.grimoria.ModRegistries;
+import io.github.santiagosantofimio.grimoria.item.CoreType;
 import io.github.santiagosantofimio.grimoria.item.SpellTomeItem;
 import io.github.santiagosantofimio.grimoria.item.WandItem;
 import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
@@ -128,6 +130,10 @@ public class AltarScreen extends AbstractContainerScreen<AltarMenu> {
                 return cardStatus(card);
             }
         }
+        if (hoveredSlot != null && hoveredSlot.index == AltarMenu.CORE_SLOT) {
+            boolean ready = menu.wand().getItem() instanceof WandItem;
+            return Component.translatable(ready ? "gui.grimoria.status.core" : "gui.grimoria.status.core_needs_wand");
+        }
         if (tomeSpell().isPresent()) {
             Spell spell = tomeSpell().get();
             String key = menu.isLearned(Spells.indexOf(spell.id())) ? "gui.grimoria.status.known" : "gui.grimoria.status.study";
@@ -172,6 +178,7 @@ public class AltarScreen extends AbstractContainerScreen<AltarMenu> {
         graphics.fill(leftPos + CARDS_X, topPos + DETAILS_Y, leftPos + CARDS_X + DETAILS_WIDTH + 6, topPos + STATUS_Y - 3, STATUS_BACK);
         ghost(graphics, AltarMenu.TOME_SLOT, new ItemStack(ModRegistries.SPELL_TOME.get()));
         ghost(graphics, AltarMenu.WAND_SLOT, new ItemStack(ModRegistries.APPRENTICE_WAND.get()));
+        ghost(graphics, AltarMenu.CORE_SLOT, new ItemStack(ModContent.EMBER_CORE.get()));
     }
 
     private void ghost(GuiGraphics graphics, int slotIndex, ItemStack stack) {
@@ -197,6 +204,11 @@ public class AltarScreen extends AbstractContainerScreen<AltarMenu> {
             for (int i = 0; i < wand.tier().capacity(); i++) {
                 graphics.fill(34 + i * 7, AltarMenu.WAND_Y + 11, 39 + i * 7, AltarMenu.WAND_Y + 15, i < used ? PANEL_EDGE : SLOT_BACK);
             }
+        }
+        graphics.drawString(font, Component.translatable("gui.grimoria.core"), 11, AltarMenu.CORE_Y - 11, LABEL, false);
+        CoreType core = WandItem.core(menu.wand());
+        if (core != CoreType.NONE) {
+            graphics.drawString(font, Component.translatable("core.grimoria." + core.id()), 34, AltarMenu.CORE_Y + 4, TITLE, false);
         }
         renderDetails(graphics, mouseX, mouseY);
         Component status = status(mouseX, mouseY);

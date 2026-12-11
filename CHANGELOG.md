@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+
+### Nuevo
+
+- Pedestal arcano: cuatro pedestales a dos bloques del altar forman un círculo ritual.
+- Cinco rituales: del cielo, del alba, de llamada, de cosecha y de urdimbre.
+- Cuatro núcleos para las varitas: de brasa, de cristal, de viento y de tiempo. Se ponen y se quitan en el altar sin perderlos.
+- Túnica urdida: el ritual de urdimbre mejora cada prenda de mago una vez.
+- Páginas nuevas en el Grimorio y dos logros.
+- Secciones `rituals`, `cores` y `robes` en la configuración.
+
+### Cambios
+
+- La pantalla del altar tiene una ranura de núcleo.
+- Clic derecho en el altar con una varita realiza el ritual si las ofrendas coinciden; si no, abre el altar.
+
 ## 1.1.0
 
 ### Nuevo

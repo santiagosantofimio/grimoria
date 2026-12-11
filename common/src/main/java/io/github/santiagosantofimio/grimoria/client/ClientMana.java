@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.client;
 
+import io.github.santiagosantofimio.grimoria.item.CoreType;
 import io.github.santiagosantofimio.grimoria.mana.MageGear;
 import io.github.santiagosantofimio.grimoria.network.ManaSyncPayload;
 import net.minecraft.client.Minecraft;
@@ -16,6 +17,7 @@ public final class ClientMana {
     private static long syncedAtTick;
     private static List<Integer> costTenths = List.of();
     private static int learnedMask;
+    private static List<Double> tuning = List.of();
 
     private ClientMana() {
     }
@@ -28,6 +30,7 @@ public final class ClientMana {
         regenPerTick = payload.regenPerTick();
         costTenths = payload.costTenths();
         learnedMask = payload.learnedMask();
+        tuning = payload.tuning();
         syncedAtTick = minecraft.level == null ? 0L : minecraft.level.getGameTime();
     }
 
@@ -37,7 +40,7 @@ public final class ClientMana {
 
     public static double max() {
         Player player = Minecraft.getInstance().player;
-        return player == null ? max : max + MageGear.maxBonus(player);
+        return player == null ? max : max + MageGear.maxBonus(player, tuned(0, MageGear.MAX_PER_PIECE));
     }
 
     public static double cost(int spellIndex) {
@@ -54,8 +57,16 @@ public final class ClientMana {
             return mana;
         }
         long elapsed = Math.max(0L, minecraft.level.getGameTime() - syncedAtTick);
-        double regen = regenPerTick + (minecraft.player == null ? 0.0 : MageGear.regenBonus(minecraft.player));
+        double regen = regenPerTick + (minecraft.player == null ? 0.0 : MageGear.regenBonus(minecraft.player, tuned(1, MageGear.REGEN_PER_PIECE)));
         return Math.min(max(), mana + elapsed * regen);
+    }
+
+    public static double coreCost(CoreType core) {
+        return core == CoreType.NONE ? 1.0 : tuned(2 + CoreType.REAL.indexOf(core), 1.0);
+    }
+
+    private static double tuned(int index, double fallback) {
+        return index < tuning.size() ? tuning.get(index) : fallback;
     }
 
     public static void reset() {

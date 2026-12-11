@@ -7,6 +7,7 @@ import io.github.santiagosantofimio.grimoria.ModRegistries;
 import io.github.santiagosantofimio.grimoria.client.guide.GuideCanvas;
 import io.github.santiagosantofimio.grimoria.client.guide.GuidePage;
 import io.github.santiagosantofimio.grimoria.client.guide.GuidePages;
+import io.github.santiagosantofimio.grimoria.ritual.Ritual;
 import io.github.santiagosantofimio.grimoria.spell.Spells;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -110,6 +111,11 @@ public class GuideScreen extends Screen implements GuideCanvas {
             case "altar" -> {
                 pages.addAll(GuidePages.text(font, title, body));
                 pages.add(GuidePages.recipes("arcane_altar", "grimoire"));
+                pages.addAll(GuidePages.text(font, Component.translatable("guide.grimoria.rituals.title"), "guide.grimoria.rituals.text"));
+                pages.add(GuidePages.recipes("arcane_pedestal"));
+                for (Ritual ritual : Ritual.values()) {
+                    pages.add(GuidePages.ritual(ritual));
+                }
             }
             case "spells" -> {
                 pages.add(GuidePages.spellIndex());
@@ -125,6 +131,9 @@ public class GuideScreen extends Screen implements GuideCanvas {
                 pages.addAll(GuidePages.text(font, title, body));
                 pages.add(GuidePages.recipes("apprentice_wand", "adept_wand"));
                 pages.add(GuidePages.recipes("master_staff", "archmage_scepter"));
+                pages.addAll(GuidePages.text(font, Component.translatable("guide.grimoria.cores.title"), "guide.grimoria.cores.text"));
+                pages.add(GuidePages.recipes("ember_core", "crystal_core"));
+                pages.add(GuidePages.recipes("wind_core", "time_core"));
             }
             case "alchemy" -> {
                 pages.addAll(GuidePages.text(font, title, body));
