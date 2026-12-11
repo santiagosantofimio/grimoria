@@ -49,6 +49,14 @@ public final class ModRegistries {
             BuiltInRegistries.DATA_COMPONENT_TYPE, Constants.id("tome_spell"),
             () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 
+    public static final Supplier<DataComponentType<String>> WAND_CORE = Services.REGISTRAR.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE, Constants.id("wand_core"),
+            () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+    public static final Supplier<DataComponentType<Boolean>> UPGRADED = Services.REGISTRAR.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE, Constants.id("upgraded"),
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+
     public static final Supplier<Block> ETHER_ORE = Services.REGISTRAR.register(
             BuiltInRegistries.BLOCK, Constants.id("ether_ore"),
             () -> new DropExperienceBlock(UniformInt.of(1, 4), BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).setId(blockKey("ether_ore"))
