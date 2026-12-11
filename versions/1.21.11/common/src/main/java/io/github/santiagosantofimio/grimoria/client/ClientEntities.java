@@ -1,6 +1,12 @@
 package io.github.santiagosantofimio.grimoria.client;
 
+import io.github.santiagosantofimio.grimoria.ModContent;
 import io.github.santiagosantofimio.grimoria.ModEntities;
+import io.github.santiagosantofimio.grimoria.client.render.PedestalRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import io.github.santiagosantofimio.grimoria.client.model.VoxelPoses;
 import io.github.santiagosantofimio.grimoria.client.render.VoxelMobRenderer;
 import io.github.santiagosantofimio.grimoria.client.render.WispRenderer;
@@ -14,7 +20,15 @@ public final class ClientEntities {
         <T extends Entity> void accept(EntityType<? extends T> type, EntityRendererProvider<T> provider);
     }
 
+    public interface BlockRendererSink {
+        <T extends BlockEntity, S extends BlockEntityRenderState> void accept(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider);
+    }
+
     private ClientEntities() {
+    }
+
+    public static void blockRenderers(BlockRendererSink sink) {
+        sink.accept(ModContent.PEDESTAL_ENTITY.get(), PedestalRenderer::new);
     }
 
     public static void renderers(RendererSink sink) {

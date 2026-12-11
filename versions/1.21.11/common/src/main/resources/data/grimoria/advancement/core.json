@@ -1,0 +1,68 @@
+{
+    "display": {
+        "icon": {
+            "id": "grimoria:crystal_core"
+        },
+        "title": {
+            "translate": "advancements.grimoria.core.title"
+        },
+        "description": {
+            "translate": "advancements.grimoria.core.description"
+        },
+        "frame": "task",
+        "show_toast": true,
+        "announce_to_chat": true,
+        "hidden": false
+    },
+    "criteria": {
+        "ember": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": "grimoria:ember_core"
+                    }
+                ]
+            }
+        },
+        "crystal": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": "grimoria:crystal_core"
+                    }
+                ]
+            }
+        },
+        "wind": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": "grimoria:wind_core"
+                    }
+                ]
+            }
+        },
+        "time": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": "grimoria:time_core"
+                    }
+                ]
+            }
+        }
+    },
+    "requirements": [
+        [
+            "ember",
+            "crystal",
+            "wind",
+            "time"
+        ]
+    ],
+    "parent": "grimoria:altar"
+}

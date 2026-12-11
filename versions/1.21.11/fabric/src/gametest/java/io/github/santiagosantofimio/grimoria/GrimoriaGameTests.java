@@ -134,4 +134,64 @@ public class GrimoriaGameTests {
     public void lootAndRecipeDataIsLoaded(GameTestHelper helper) {
         GrimoriaScenarios.lootAndRecipeDataIsLoaded(helper);
     }
+
+    @GameTest
+    public void crystalCoreLowersCost(GameTestHelper helper) {
+        GrimoriaScenarios.crystalCoreLowersCost(helper);
+    }
+
+    @GameTest
+    public void altarKeepsTheCoreInTheWand(GameTestHelper helper) {
+        GrimoriaScenarios.altarKeepsTheCoreInTheWand(helper);
+    }
+
+    @GameTest
+    public void shiftClickingTheWandKeepsOneCore(GameTestHelper helper) {
+        GrimoriaScenarios.shiftClickingTheWandKeepsOneCore(helper);
+    }
+
+    @GameTest
+    public void takingTheCoreOutEmptiesTheWand(GameTestHelper helper) {
+        GrimoriaScenarios.takingTheCoreOutEmptiesTheWand(helper);
+    }
+
+    @GameTest
+    public void pedestalHoldsAndReturnsAnItem(GameTestHelper helper) {
+        GrimoriaScenarios.pedestalHoldsAndReturnsAnItem(helper);
+    }
+
+    @GameTest
+    public void unknownOfferingsDoNothing(GameTestHelper helper) {
+        GrimoriaScenarios.unknownOfferingsDoNothing(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void weaveRitualUpgradesTheRobe(GameTestHelper helper) {
+        GrimoriaScenarios.weaveRitualUpgradesTheRobe(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void ritualWithoutManaKeepsOfferings(GameTestHelper helper) {
+        GrimoriaScenarios.ritualWithoutManaKeepsOfferings(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void harvestRitualGrowsCrops(GameTestHelper helper) {
+        GrimoriaScenarios.harvestRitualGrowsCrops(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void callingRitualBringsWisps(GameTestHelper helper) {
+        GrimoriaScenarios.callingRitualBringsWisps(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void skyRitualTurnsTheWeather(GameTestHelper helper) {
+        GrimoriaScenarios.skyRitualTurnsTheWeather(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void dawnRitualSkipsTheNight(GameTestHelper helper) {
+        GrimoriaScenarios.dawnRitualSkipsTheNight(helper);
+    }
 }
