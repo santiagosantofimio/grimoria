@@ -2,7 +2,7 @@
 
 ## Summary
 
-Magic wands, twelve spells, creatures, ruined towers, a boss and an arcane altar.
+Magic wands, twelve spells, creatures, ruined towers, a boss, rituals and an arcane altar.
 
 ## Description
 
@@ -38,6 +38,23 @@ Higher tiers cost less mana, recover faster and hit harder.
 - **Rogue Mage:** Strikes from afar with bolts and frost. Break line of sight, then close in.
 - **Grimoire Warden:** The boss. Use an Arcane Seal on an altar in the open to wake it.
 
+## Rituals and cores
+
+Place four Arcane Pedestals two blocks from the altar, lay an offering on each and touch the altar with your wand.
+
+- **Sky Ritual:** Calls the rain, or clears it.
+- **Dawn Ritual:** Skips the night.
+- **Calling Ritual:** Draws wisps to the altar.
+- **Harvest Ritual:** Grows the crops around you.
+- **Weaving Ritual:** Upgrades a piece of your mage robes.
+
+Wand cores change how a wand plays. Swap them at the altar whenever you like.
+
+- **Ember Core:** More power, higher mana cost.
+- **Crystal Core:** Cheaper spells, a little weaker.
+- **Wind Core:** Longer range and wider areas, slower to recover.
+- **Time Core:** Faster cooldowns, higher mana cost.
+
 ## Features
 
 - **Illustrated Grimoire:** An in-game guide book with recipes, spells and creatures. You get it the first time you join.
@@ -46,7 +63,7 @@ Higher tiers cost less mana, recover faster and hit harder.
 - **Alchemy:** Grow moonbloom and brew mana elixirs.
 - **Building blocks:** Arcane bricks, ether lamp, ether block and mana obelisk.
 - **Safe for your builds:** No spell breaks blocks or leaves permanent fire, and damage to players is off by default.
-- **Configurable:** Tune mana, tome loot and every spell in `config/grimoria.json`, then apply it with `/grimoria reload`.
+- **Configurable:** Tune mana, tome loot, every spell, ritual and core in `config/grimoria.json`, then apply it with `/grimoria reload`.
 - **Languages:** English and Spanish.
 
 ## Installation
@@ -69,24 +86,20 @@ Sharing the mod, reporting bugs and suggesting spells on Discord helps just as m
 
 ## Español
 
-Grimoria trae magia a tu mundo: doce hechizos, cuatro varitas, un altar arcano, un grimorio ilustrado, criaturas, torres en ruinas y un jefe. El mod se ve en español si tu juego está en español.
+Grimoria trae magia a tu mundo: doce hechizos, cuatro varitas, un altar arcano, cinco rituales, cuatro núcleos de varita, un grimorio ilustrado, criaturas, torres en ruinas y un jefe. El mod se ve en español si tu juego está en español.
 
-## Version 1.1.0 changelog
+## Version 1.2.0 changelog
 
-- Six new spells: Chain Lightning, Life Drain, Roots, Feather Step, Magnet and Familiar.
-- Illustrated Grimoire guide book.
-- Wisps, rogue mages and the Grimoire Warden boss.
-- Ruined towers, mage robes, mana elixirs, moonbloom and arcane blocks.
-- Archmage Scepter, mana obelisk and craftable spell tomes.
-- New creative tab, R key to switch spells, redesigned HUD and altar screen.
-- Fixed the pack format on 1.21.11, 26.1.2 and 26.3.
+- Arcane Pedestal and five rituals: Sky, Dawn, Calling, Harvest and Weaving.
+- Four wand cores: Ember, Crystal, Wind and Time.
+- Woven mage robes.
+- New core slot on the altar screen, new Grimoire pages and two advancements.
+- New `rituals`, `cores` and `robes` config sections.
 
 ---
 
-- Seis hechizos nuevos: Rayo en cadena, Drenaje vital, Raíces, Paso de pluma, Imán y Familiar.
-- Grimorio, un libro guía ilustrado.
-- Fuegos fatuos, hechiceros renegados y el jefe Guardián del Grimorio.
-- Torres en ruinas, túnicas de mago, elixires de maná, flor lunar y bloques arcanos.
-- Cetro del archimago, obelisco de maná y tomos fabricables.
-- Pestaña creativa propia, tecla R para cambiar de hechizo, barra de maná y altar rediseñados.
-- Corregido el formato de paquete en 1.21.11, 26.1.2 y 26.3.
+- Pedestal arcano y cinco rituales: del cielo, del alba, de llamada, de cosecha y de urdimbre.
+- Cuatro núcleos de varita: brasa, cristal, viento y tiempo.
+- Túnica urdida.
+- Ranura de núcleo en el altar, páginas nuevas en el Grimorio y dos logros.
+- Secciones `rituals`, `cores` y `robes` en la configuración.
