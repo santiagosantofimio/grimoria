@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.item;
 
+import io.github.santiagosantofimio.grimoria.config.GrimoriaConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ArmorItem;
@@ -17,9 +18,22 @@ public class MageArmorItem extends ArmorItem {
         super(material, type, properties);
     }
 
+    public static boolean isUpgraded(ItemStack stack) {
+        return StackData.upgraded(stack);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return isUpgraded(stack) || super.isFoil(stack);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.grimoria.robe.mana").withStyle(ChatFormatting.AQUA));
+        if (isUpgraded(stack)) {
+            tooltip.add(Component.translatable("tooltip.grimoria.robe.upgraded", Math.round(GrimoriaConfig.get().upgradedRobeMana())).withStyle(ChatFormatting.GOLD));
+        } else {
+            tooltip.add(Component.translatable("tooltip.grimoria.robe.mana").withStyle(ChatFormatting.AQUA));
+        }
         tooltip.add(Component.translatable("tooltip.grimoria.robe.set").withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

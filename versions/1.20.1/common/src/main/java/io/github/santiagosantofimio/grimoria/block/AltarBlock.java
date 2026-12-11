@@ -2,7 +2,10 @@ package io.github.santiagosantofimio.grimoria.block;
 
 import io.github.santiagosantofimio.grimoria.ModContent;
 import io.github.santiagosantofimio.grimoria.entity.WardenSummoning;
+import io.github.santiagosantofimio.grimoria.item.WandItem;
 import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
+import io.github.santiagosantofimio.grimoria.ritual.Rituals;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -34,11 +37,27 @@ public class AltarBlock extends Block {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (held.getItem() instanceof WandItem) {
+            if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
+                    && !Rituals.attempt(serverLevel, serverPlayer, pos)) {
+                open(level, pos, player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!level.isClientSide) {
-            player.openMenu(new SimpleMenuProvider(
-                    (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
-                    Component.translatable("container.grimoria.altar")));
+            open(level, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        Rituals.tick(level, pos);
+    }
+
+    private static void open(Level level, BlockPos pos, Player player) {
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
+                Component.translatable("container.grimoria.altar")));
     }
 }

@@ -41,6 +41,10 @@ public class WandItem extends Item {
         return StackData.imbuedSpells(stack);
     }
 
+    public static CoreType core(ItemStack stack) {
+        return CoreType.byId(StackData.core(stack));
+    }
+
     public static int selectedIndex(ItemStack stack) {
         List<String> imbued = imbuedSpells(stack);
         return imbued.isEmpty() ? 0 : Math.floorMod(StackData.selectedIndex(stack), imbued.size());
@@ -83,7 +87,7 @@ public class WandItem extends Item {
             Feedback.hint(player, Component.translatable("message.grimoria.empty_wand.hint"));
             return;
         }
-        int cooldown = SpellCaster.tryCast(player, level, spell.get(), tier);
+        int cooldown = SpellCaster.tryCast(player, level, spell.get(), tier, core(stack));
         if (cooldown != SpellCaster.FAILED) {
             player.getCooldowns().addCooldown(this, cooldown);
         }
@@ -111,6 +115,9 @@ public class WandItem extends Item {
         }
         if (imbued.isEmpty()) {
             tooltip.add(Component.translatable("tooltip.grimoria.no_spells").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (core(stack) != CoreType.NONE) {
+            tooltip.add(Component.translatable("item.grimoria." + core(stack).id() + "_core").withStyle(ChatFormatting.GOLD));
         }
         tooltip.add(Component.translatable("tooltip.grimoria.how_to.cast").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.grimoria.how_to.cycle", Component.keybind("key.grimoria.cycle_spell")).withStyle(ChatFormatting.DARK_GRAY));

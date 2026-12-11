@@ -1,0 +1,24 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        "DMD",
+        "MEM",
+        "DMD"
+    ],
+    "key": {
+        "D": {
+            "item": "grimoria:arcane_dust"
+        },
+        "M": {
+            "item": "minecraft:redstone"
+        },
+        "E": {
+            "item": "grimoria:ether_shard"
+        }
+    },
+    "result": {
+        "item": "grimoria:time_core",
+        "count": 1
+    }
+}

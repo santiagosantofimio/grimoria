@@ -6,12 +6,12 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
-public record ManaSyncPayload(double mana, double max, double regenPerTick, List<Integer> costTenths, int learnedMask) {
+public record ManaSyncPayload(double mana, double max, double regenPerTick, List<Integer> costTenths, int learnedMask, List<Double> tuning) {
 
     public static final ResourceLocation ID = Constants.id("mana_sync");
 
     public static ManaSyncPayload read(FriendlyByteBuf buffer) {
-        return new ManaSyncPayload(buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readList(FriendlyByteBuf::readVarInt), buffer.readVarInt());
+        return new ManaSyncPayload(buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readList(FriendlyByteBuf::readVarInt), buffer.readVarInt(), buffer.readList(FriendlyByteBuf::readDouble));
     }
 
     public void write(FriendlyByteBuf buffer) {
@@ -20,5 +20,6 @@ public record ManaSyncPayload(double mana, double max, double regenPerTick, List
         buffer.writeDouble(regenPerTick);
         buffer.writeCollection(costTenths, FriendlyByteBuf::writeVarInt);
         buffer.writeVarInt(learnedMask);
+        buffer.writeCollection(tuning, FriendlyByteBuf::writeDouble);
     }
 }
