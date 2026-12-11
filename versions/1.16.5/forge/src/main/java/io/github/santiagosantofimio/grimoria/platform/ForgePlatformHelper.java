@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.platform;
 
+import io.github.santiagosantofimio.grimoria.block.PedestalBlockEntity;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -39,5 +40,10 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public Item spawnEgg(Supplier<EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         return new ForgeSpawnEggItem(type, background, highlight, properties);
+    }
+
+    @Override
+    public PedestalBlockEntity createPedestal() {
+        return new ForgePedestalBlockEntity();
     }
 }

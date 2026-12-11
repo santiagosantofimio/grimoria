@@ -3,7 +3,10 @@ package io.github.santiagosantofimio.grimoria.block;
 import net.minecraft.network.chat.TranslatableComponent;
 import io.github.santiagosantofimio.grimoria.ModContent;
 import io.github.santiagosantofimio.grimoria.entity.WardenSummoning;
+import io.github.santiagosantofimio.grimoria.item.WandItem;
 import io.github.santiagosantofimio.grimoria.menu.AltarMenu;
+import io.github.santiagosantofimio.grimoria.ritual.Rituals;
+import java.util.Random;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -37,11 +40,27 @@ public class AltarBlock extends Block {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (held.getItem() instanceof WandItem) {
+            if (level instanceof ServerLevel && player instanceof ServerPlayer
+                    && !Rituals.attempt((ServerLevel) level, (ServerPlayer) player, pos)) {
+                open(level, pos, player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!level.isClientSide) {
-            player.openMenu(new SimpleMenuProvider(
-                    (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
-                    new TranslatableComponent("container.grimoria.altar")));
+            open(level, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+        Rituals.tick(level, pos);
+    }
+
+    private static void open(Level level, BlockPos pos, Player player) {
+        player.openMenu(new SimpleMenuProvider(
+                (containerId, inventory, ignored) -> new AltarMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
+                new TranslatableComponent("container.grimoria.altar")));
     }
 }

@@ -1,5 +1,9 @@
 package io.github.santiagosantofimio.grimoria;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
@@ -41,6 +45,12 @@ public final class GrimoriaClient {
         event.enqueueWork(() -> {
             MenuScreens.register(ModRegistries.ALTAR_MENU.get(), AltarScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ModContent.MOONBLOOM_CROP.get(), RenderType.cutout());
+            ClientEntities.blockRenderers(new ClientEntities.BlockRendererSink() {
+                @Override
+                public <T extends BlockEntity> void accept(BlockEntityType<T> type, Function<BlockEntityRenderDispatcher, BlockEntityRenderer<? super T>> provider) {
+                    ClientRegistry.bindTileEntityRenderer(type, provider);
+                }
+            });
             ClientEntities.renderers(new ClientEntities.RendererSink() {
                 @Override
                 public <T extends Entity> void accept(EntityType<? extends T> type, Function<EntityRenderDispatcher, EntityRenderer<T>> provider) {

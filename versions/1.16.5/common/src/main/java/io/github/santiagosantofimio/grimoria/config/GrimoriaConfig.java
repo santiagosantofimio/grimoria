@@ -6,7 +6,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.santiagosantofimio.grimoria.Constants;
+import io.github.santiagosantofimio.grimoria.item.CoreType;
 import io.github.santiagosantofimio.grimoria.platform.Services;
+import io.github.santiagosantofimio.grimoria.ritual.Ritual;
 import io.github.santiagosantofimio.grimoria.spell.SpellStats;
 
 import java.io.IOException;
@@ -15,6 +17,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,6 +33,10 @@ public final class GrimoriaConfig {
     private final boolean spellsDamagePlayers;
     private final boolean giveGuideOnFirstJoin;
     private final double tomeLootChance;
+    private final double upgradedRobeMana;
+    private final double upgradedRobeRegen;
+    private final JsonObject rituals;
+    private final Map<CoreType, CoreType.Stats> cores = new EnumMap<>(CoreType.class);
     private final Map<String, SpellStats> spellOverrides = new HashMap<>();
 
     private GrimoriaConfig(JsonObject json) {
@@ -41,6 +48,20 @@ public final class GrimoriaConfig {
         JsonElement guide = json.get("giveGuideOnFirstJoin");
         this.giveGuideOnFirstJoin = guide == null || !guide.isJsonPrimitive() || !guide.getAsJsonPrimitive().isBoolean() || guide.getAsBoolean();
         this.tomeLootChance = Math.min(1.0, nonNegative(json.get("tomeLootChance"), 0.12));
+        JsonObject robes = object(json, "robes");
+        this.upgradedRobeMana = nonNegative(robes.get("upgradedMana"), 40.0);
+        this.upgradedRobeRegen = nonNegative(robes.get("upgradedRegenPerTick"), 0.04);
+        this.rituals = object(json, "rituals");
+        JsonObject coreSettings = object(json, "cores");
+        for (CoreType type : CoreType.REAL) {
+            JsonObject core = object(coreSettings, type.id());
+            CoreType.Stats fallback = type.defaults();
+            cores.put(type, new CoreType.Stats(
+                    nonNegative(core.get("power"), fallback.power()),
+                    nonNegative(core.get("cost"), fallback.cost()),
+                    nonNegative(core.get("range"), fallback.range()),
+                    nonNegative(core.get("cooldown"), fallback.cooldown())));
+        }
         JsonObject spells = json.getAsJsonObject("spells");
         if (spells != null) {
             for (Map.Entry<String, JsonElement> entry : spells.entrySet()) {
@@ -111,6 +132,37 @@ public final class GrimoriaConfig {
         return spellsDamagePlayers;
     }
 
+    public CoreType.Stats core(CoreType type) {
+        return cores.getOrDefault(type, type.defaults());
+    }
+
+    public double upgradedRobeMana() {
+        return upgradedRobeMana;
+    }
+
+    public double upgradedRobeRegen() {
+        return upgradedRobeRegen;
+    }
+
+    public boolean ritualEnabled(Ritual ritual) {
+        JsonElement enabled = object(rituals, ritual.id()).get("enabled");
+        return enabled == null || !enabled.isJsonPrimitive() || !enabled.getAsJsonPrimitive().isBoolean() || enabled.getAsBoolean();
+    }
+
+    public double ritualManaCost(Ritual ritual) {
+        return nonNegative(object(rituals, ritual.id()).get("manaCost"), ritual.manaCost());
+    }
+
+    public int ritualValue(Ritual ritual, String key) {
+        int fallback = ritual.extras().getOrDefault(key, 0);
+        return (int) nonNegative(object(rituals, ritual.id()).get(key), fallback);
+    }
+
+    private static JsonObject object(JsonObject parent, String key) {
+        JsonElement element = parent.get(key);
+        return element != null && element.isJsonObject() ? element.getAsJsonObject() : new JsonObject();
+    }
+
     public SpellStats spellStats(String id, SpellStats defaults) {
         SpellStats override = spellOverrides.get(id);
         if (override == null) {
@@ -167,6 +219,29 @@ public final class GrimoriaConfig {
         root.addProperty("spellsDamagePlayers", false);
         root.addProperty("giveGuideOnFirstJoin", true);
         root.addProperty("tomeLootChance", 0.12);
+        JsonObject robes = new JsonObject();
+        robes.addProperty("upgradedMana", 40.0);
+        robes.addProperty("upgradedRegenPerTick", 0.04);
+        root.add("robes", robes);
+        JsonObject rituals = new JsonObject();
+        for (Ritual ritual : Ritual.values()) {
+            JsonObject settings = new JsonObject();
+            settings.addProperty("enabled", true);
+            settings.addProperty("manaCost", ritual.manaCost());
+            ritual.extras().forEach(settings::addProperty);
+            rituals.add(ritual.id(), settings);
+        }
+        root.add("rituals", rituals);
+        JsonObject cores = new JsonObject();
+        for (CoreType type : CoreType.REAL) {
+            JsonObject core = new JsonObject();
+            core.addProperty("power", type.defaults().power());
+            core.addProperty("cost", type.defaults().cost());
+            core.addProperty("range", type.defaults().range());
+            core.addProperty("cooldown", type.defaults().cooldown());
+            cores.add(type.id(), core);
+        }
+        root.add("cores", cores);
         JsonObject spells = new JsonObject();
         for (SpellDefaults.Entry entry : SpellDefaults.ALL) {
             JsonObject spell = new JsonObject();

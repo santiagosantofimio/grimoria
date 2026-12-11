@@ -1,5 +1,10 @@
 package io.github.santiagosantofimio.grimoria;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import java.util.function.Function;
@@ -39,6 +44,12 @@ public class GrimoriaClient implements ClientModInitializer {
             @Override
             public <T extends Entity> void accept(EntityType<? extends T> type, Function<EntityRenderDispatcher, EntityRenderer<T>> provider) {
                 EntityRendererRegistry.INSTANCE.register(type, (dispatcher, context) -> provider.apply(dispatcher));
+            }
+        });
+        ClientEntities.blockRenderers(new ClientEntities.BlockRendererSink() {
+            @Override
+            public <T extends BlockEntity> void accept(BlockEntityType<T> type, Function<BlockEntityRenderDispatcher, BlockEntityRenderer<? super T>> provider) {
+                BlockEntityRendererRegistry.INSTANCE.register(type, provider::apply);
             }
         });
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.MOONBLOOM_CROP.get(), RenderType.cutout());

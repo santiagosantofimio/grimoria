@@ -70,7 +70,7 @@ public final class ManaHud {
         for (int i = 0; i < imbued.size(); i++) {
             Optional<Spell> spell = Spells.byId(imbued.get(i));
             if (spell.isPresent()) {
-                drawSlot(graphics, spell.get(), item.tier().costMultiplier() * MageGear.costMultiplier(player), slotX + i * SLOT, slotY, i == selected, cooling);
+                drawSlot(graphics, spell.get(), item.tier().costMultiplier() * MageGear.costMultiplier(player) * ClientMana.coreCost(WandItem.core(wand)), slotX + i * SLOT, slotY, i == selected, cooling);
             }
         }
         if (imbued.size() > 1) {

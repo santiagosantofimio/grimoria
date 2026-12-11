@@ -10,6 +10,7 @@
         "grimoria:arcane_brick_slab",
         "grimoria:arcane_brick_wall",
         "grimoria:ether_block",
-        "grimoria:mana_obelisk"
+        "grimoria:mana_obelisk",
+        "grimoria:arcane_pedestal"
     ]
 }

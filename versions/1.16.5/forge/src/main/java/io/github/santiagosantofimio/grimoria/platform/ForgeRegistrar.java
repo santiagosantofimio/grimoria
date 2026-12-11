@@ -10,6 +10,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.IForgeRegistryEntry;
@@ -67,6 +68,9 @@ public class ForgeRegistrar implements IRegistrar {
         }
         if (registry == Registry.FEATURE) {
             return Feature.class;
+        }
+        if (registry == Registry.BLOCK_ENTITY_TYPE) {
+            return BlockEntityType.class;
         }
         if (registry == Registry.RECIPE_SERIALIZER) {
             return RecipeSerializer.class;

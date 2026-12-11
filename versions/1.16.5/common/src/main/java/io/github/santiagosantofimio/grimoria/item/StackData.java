@@ -16,6 +16,9 @@ public final class StackData {
     private static final String SELECTED = "selected_spell";
     private static final String TOME = "tome_spell";
 
+    private static final String CORE = "wand_core";
+    private static final String UPGRADED = "upgraded";
+
     private StackData() {
     }
 
@@ -56,5 +59,27 @@ public final class StackData {
 
     public static void setTomeSpell(ItemStack stack, String spellId) {
         stack.getOrCreateTagElement(ROOT).putString(TOME, spellId);
+    }
+
+    public static String core(ItemStack stack) {
+        CompoundTag root = stack.getTagElement(ROOT);
+        return root == null ? "" : root.getString(CORE);
+    }
+
+    public static void setCore(ItemStack stack, String coreId) {
+        if (!coreId.isEmpty()) {
+            stack.getOrCreateTagElement(ROOT).putString(CORE, coreId);
+        } else if (stack.getTagElement(ROOT) != null) {
+            stack.getTagElement(ROOT).remove(CORE);
+        }
+    }
+
+    public static boolean upgraded(ItemStack stack) {
+        CompoundTag root = stack.getTagElement(ROOT);
+        return root != null && root.getBoolean(UPGRADED);
+    }
+
+    public static void setUpgraded(ItemStack stack) {
+        stack.getOrCreateTagElement(ROOT).putBoolean(UPGRADED, true);
     }
 }

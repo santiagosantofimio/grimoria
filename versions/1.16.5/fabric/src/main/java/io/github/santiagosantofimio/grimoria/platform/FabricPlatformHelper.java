@@ -1,5 +1,6 @@
 package io.github.santiagosantofimio.grimoria.platform;
 
+import io.github.santiagosantofimio.grimoria.block.PedestalBlockEntity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -37,5 +38,10 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public Item spawnEgg(Supplier<EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         return new SpawnEggItem(type.get(), background, highlight, properties);
+    }
+
+    @Override
+    public PedestalBlockEntity createPedestal() {
+        return new FabricPedestalBlockEntity();
     }
 }
