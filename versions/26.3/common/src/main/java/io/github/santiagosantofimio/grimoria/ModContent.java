@@ -10,6 +10,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import io.github.santiagosantofimio.grimoria.block.ManaObeliskBlock;
 import io.github.santiagosantofimio.grimoria.block.MoonbloomCropBlock;
+import io.github.santiagosantofimio.grimoria.block.PedestalBlock;
+import io.github.santiagosantofimio.grimoria.block.PedestalBlockEntity;
+import io.github.santiagosantofimio.grimoria.item.CoreItem;
+import io.github.santiagosantofimio.grimoria.item.CoreType;
 import io.github.santiagosantofimio.grimoria.item.ElixirItem;
 import io.github.santiagosantofimio.grimoria.item.GrimoireItem;
 import io.github.santiagosantofimio.grimoria.item.LoreItem;
@@ -22,6 +26,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -59,6 +65,12 @@ public final class ModContent {
     public static final Supplier<Block> MOONBLOOM_CROP = Services.REGISTRAR.register(BuiltInRegistries.BLOCK, Constants.id("moonbloom_crop"),
             () -> new MoonbloomCropBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).setId(blockKey("moonbloom_crop"))));
 
+    public static final Supplier<Block> ARCANE_PEDESTAL = block("arcane_pedestal",
+            () -> new PedestalBlock(bricks("arcane_pedestal").noOcclusion().lightLevel(state -> 3)));
+    public static final Supplier<BlockEntityType<PedestalBlockEntity>> PEDESTAL_ENTITY = Services.REGISTRAR.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.id("arcane_pedestal"),
+            () -> Services.PLATFORM.blockEntityType(PedestalBlockEntity::new, ARCANE_PEDESTAL.get()));
+
     public static final Supplier<Item> ETHER_BLOCK_ITEM = () -> BuiltInRegistries.ITEM.getValue(Constants.id("ether_block"));
 
     public static final Supplier<Item> GRIMOIRE = item("grimoire", () -> new GrimoireItem(props("grimoire").stacksTo(1).rarity(Rarity.UNCOMMON)));
@@ -73,6 +85,11 @@ public final class ModContent {
     public static final Supplier<Item> WISP_ESSENCE = item("wisp_essence", () -> new LoreItem(props("wisp_essence")));
     public static final Supplier<Item> ARCANE_SEAL = item("arcane_seal", () -> new LoreItem(props("arcane_seal").stacksTo(16).rarity(Rarity.RARE)));
     public static final Supplier<Item> ARCANE_HEART = item("arcane_heart", () -> new LoreItem(props("arcane_heart").rarity(Rarity.EPIC).fireResistant()));
+
+    public static final Supplier<Item> EMBER_CORE = core(CoreType.EMBER);
+    public static final Supplier<Item> CRYSTAL_CORE = core(CoreType.CRYSTAL);
+    public static final Supplier<Item> WIND_CORE = core(CoreType.WIND);
+    public static final Supplier<Item> TIME_CORE = core(CoreType.TIME);
 
     public static final Supplier<Item> MAGE_HOOD = robe("mage_hood", ArmorType.HELMET);
     public static final Supplier<Item> MAGE_ROBE = robe("mage_robe", ArmorType.CHESTPLATE);
@@ -118,6 +135,21 @@ public final class ModContent {
         Supplier<Item> item = Services.REGISTRAR.register(BuiltInRegistries.ITEM, Constants.id(name), factory);
         TAB_ITEMS.add(item);
         return item;
+    }
+
+    private static Supplier<Item> core(CoreType type) {
+        String name = type.id() + "_core";
+        return item(name, () -> new CoreItem(props(name).stacksTo(16).rarity(Rarity.UNCOMMON), type));
+    }
+
+    public static Item coreItem(CoreType type) {
+        return switch (type) {
+            case EMBER -> EMBER_CORE.get();
+            case CRYSTAL -> CRYSTAL_CORE.get();
+            case WIND -> WIND_CORE.get();
+            case TIME -> TIME_CORE.get();
+            case NONE -> Items.AIR;
+        };
     }
 
     private static Supplier<Item> robe(String name, ArmorType type) {

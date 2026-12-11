@@ -1,0 +1,214 @@
+{
+    "parent": "minecraft:block/block",
+    "textures": {
+        "top": "grimoria:block/arcane_pedestal_top",
+        "side": "grimoria:block/arcane_pedestal_side",
+        "particle": "grimoria:block/arcane_pedestal_side"
+    },
+    "elements": [
+        {
+            "from": [
+                2,
+                0,
+                2
+            ],
+            "to": [
+                14,
+                3,
+                14
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#side",
+                    "uv": [
+                        2,
+                        13,
+                        14,
+                        16
+                    ]
+                },
+                "south": {
+                    "texture": "#side",
+                    "uv": [
+                        2,
+                        13,
+                        14,
+                        16
+                    ]
+                },
+                "east": {
+                    "texture": "#side",
+                    "uv": [
+                        2,
+                        13,
+                        14,
+                        16
+                    ]
+                },
+                "west": {
+                    "texture": "#side",
+                    "uv": [
+                        2,
+                        13,
+                        14,
+                        16
+                    ]
+                },
+                "up": {
+                    "texture": "#top",
+                    "uv": [
+                        2,
+                        2,
+                        14,
+                        14
+                    ]
+                },
+                "down": {
+                    "texture": "#top",
+                    "uv": [
+                        2,
+                        2,
+                        14,
+                        14
+                    ]
+                }
+            }
+        },
+        {
+            "from": [
+                5,
+                3,
+                5
+            ],
+            "to": [
+                11,
+                11,
+                11
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#side",
+                    "uv": [
+                        5,
+                        5,
+                        11,
+                        13
+                    ]
+                },
+                "south": {
+                    "texture": "#side",
+                    "uv": [
+                        5,
+                        5,
+                        11,
+                        13
+                    ]
+                },
+                "east": {
+                    "texture": "#side",
+                    "uv": [
+                        5,
+                        5,
+                        11,
+                        13
+                    ]
+                },
+                "west": {
+                    "texture": "#side",
+                    "uv": [
+                        5,
+                        5,
+                        11,
+                        13
+                    ]
+                },
+                "up": {
+                    "texture": "#top",
+                    "uv": [
+                        5,
+                        5,
+                        11,
+                        11
+                    ]
+                },
+                "down": {
+                    "texture": "#top",
+                    "uv": [
+                        5,
+                        5,
+                        11,
+                        11
+                    ]
+                }
+            }
+        },
+        {
+            "from": [
+                3,
+                11,
+                3
+            ],
+            "to": [
+                13,
+                14,
+                13
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#side",
+                    "uv": [
+                        3,
+                        2,
+                        13,
+                        5
+                    ]
+                },
+                "south": {
+                    "texture": "#side",
+                    "uv": [
+                        3,
+                        2,
+                        13,
+                        5
+                    ]
+                },
+                "east": {
+                    "texture": "#side",
+                    "uv": [
+                        3,
+                        2,
+                        13,
+                        5
+                    ]
+                },
+                "west": {
+                    "texture": "#side",
+                    "uv": [
+                        3,
+                        2,
+                        13,
+                        5
+                    ]
+                },
+                "up": {
+                    "texture": "#top",
+                    "uv": [
+                        3,
+                        3,
+                        13,
+                        13
+                    ]
+                },
+                "down": {
+                    "texture": "#top",
+                    "uv": [
+                        3,
+                        3,
+                        13,
+                        13
+                    ]
+                }
+            }
+        }
+    ]
+}

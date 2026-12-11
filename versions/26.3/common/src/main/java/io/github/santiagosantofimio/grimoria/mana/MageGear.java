@@ -3,6 +3,7 @@ package io.github.santiagosantofimio.grimoria.mana;
 import net.minecraft.world.entity.EquipmentSlot;
 import io.github.santiagosantofimio.grimoria.item.MageArmorItem;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 public final class MageGear {
 
@@ -26,12 +27,25 @@ public final class MageGear {
         return count;
     }
 
-    public static double maxBonus(Player player) {
-        return pieces(player) * MAX_PER_PIECE;
+    private static int upgradedPieces(Player player) {
+        int count = 0;
+        for (EquipmentSlot slot : SLOTS) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.getItem() instanceof MageArmorItem && MageArmorItem.isUpgraded(stack)) {
+                count++;
+            }
+        }
+        return count;
     }
 
-    public static double regenBonus(Player player) {
-        return pieces(player) * REGEN_PER_PIECE;
+    public static double maxBonus(Player player, double upgradedPiece) {
+        int upgraded = upgradedPieces(player);
+        return (pieces(player) - upgraded) * MAX_PER_PIECE + upgraded * upgradedPiece;
+    }
+
+    public static double regenBonus(Player player, double upgradedPiece) {
+        int upgraded = upgradedPieces(player);
+        return (pieces(player) - upgraded) * REGEN_PER_PIECE + upgraded * upgradedPiece;
     }
 
     public static double costMultiplier(Player player) {
