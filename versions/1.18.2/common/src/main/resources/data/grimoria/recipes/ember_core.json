@@ -1,0 +1,23 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "DMD",
+        "MEM",
+        "DMD"
+    ],
+    "key": {
+        "D": {
+            "item": "grimoria:arcane_dust"
+        },
+        "M": {
+            "item": "minecraft:blaze_powder"
+        },
+        "E": {
+            "item": "grimoria:ether_shard"
+        }
+    },
+    "result": {
+        "item": "grimoria:ember_core",
+        "count": 1
+    }
+}

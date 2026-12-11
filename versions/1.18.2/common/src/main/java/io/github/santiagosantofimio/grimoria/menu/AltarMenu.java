@@ -2,6 +2,10 @@ package io.github.santiagosantofimio.grimoria.menu;
 
 import net.minecraft.network.chat.TranslatableComponent;
 import io.github.santiagosantofimio.grimoria.Feedback;
+import io.github.santiagosantofimio.grimoria.ModContent;
+import io.github.santiagosantofimio.grimoria.config.GrimoriaConfig;
+import io.github.santiagosantofimio.grimoria.item.CoreItem;
+import io.github.santiagosantofimio.grimoria.item.CoreType;
 import io.github.santiagosantofimio.grimoria.ModRegistries;
 import io.github.santiagosantofimio.grimoria.item.SpellTomeItem;
 import io.github.santiagosantofimio.grimoria.item.StackData;
@@ -37,23 +41,29 @@ public class AltarMenu extends AbstractContainerMenu {
 
     public static final int TOME_SLOT = 0;
     public static final int WAND_SLOT = 1;
+    public static final int CORE_SLOT = 2;
     public static final int STUDY_BUTTON = 0;
+    private static final int ALTAR_SLOTS = 3;
 
     public static final int TOME_X = 12;
     public static final int TOME_Y = 30;
     public static final int WAND_X = 12;
     public static final int WAND_Y = 74;
+    public static final int CORE_X = 12;
+    public static final int CORE_Y = 104;
     public static final int INVENTORY_X = 44;
     public static final int INVENTORY_Y = 142;
     public static final int HOTBAR_Y = 200;
 
-    private final Container container = new SimpleContainer(2) {
+    private final Container container = new SimpleContainer(ALTAR_SLOTS) {
         @Override
         public void setChanged() {
             super.setChanged();
             slotsChanged(this);
         }
     };
+    private ItemStack mirroredWand = ItemStack.EMPTY;
+    private boolean mirroring;
     private final ContainerLevelAccess access;
     private final Player player;
     private final DataSlot learnedMask = DataSlot.standalone();
@@ -86,6 +96,17 @@ public class AltarMenu extends AbstractContainerMenu {
                 return 1;
             }
         });
+        addSlot(new Slot(container, CORE_SLOT, CORE_X, CORE_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof CoreItem && container.getItem(WAND_SLOT).getItem() instanceof WandItem;
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(inventory, column + row * 9 + 9, INVENTORY_X + column * 18, INVENTORY_Y + row * 18));
@@ -100,6 +121,35 @@ public class AltarMenu extends AbstractContainerMenu {
             costs.add(addDataSlot(DataSlot.standalone()));
             cooldowns.add(addDataSlot(DataSlot.standalone()));
         }
+    }
+
+    @Override
+    public void slotsChanged(Container changed) {
+        if (changed == container && !mirroring && player instanceof ServerPlayer) {
+            mirroring = true;
+            mirrorCore();
+            mirroring = false;
+        }
+        super.slotsChanged(changed);
+    }
+
+    private void mirrorCore() {
+        ItemStack wandStack = container.getItem(WAND_SLOT);
+        if (wandStack != mirroredWand) {
+            mirroredWand = wandStack;
+            CoreType held = wandStack.getItem() instanceof WandItem ? WandItem.core(wandStack) : CoreType.NONE;
+            container.setItem(CORE_SLOT, held == CoreType.NONE ? ItemStack.EMPTY : new ItemStack(ModContent.coreItem(held)));
+        } else if (wandStack.getItem() instanceof WandItem) {
+            if (container.getItem(CORE_SLOT).getItem() instanceof CoreItem core) {
+                StackData.setCore(wandStack, core.type().id());
+            } else {
+                StackData.setCore(wandStack, "");
+            }
+        }
+    }
+
+    public ItemStack core() {
+        return slots.get(CORE_SLOT).getItem();
     }
 
     public boolean isLearned(int spellIndex) {
@@ -132,16 +182,17 @@ public class AltarMenu extends AbstractContainerMenu {
         }
         SpellbookStorage book = SpellbookStorage.get(serverPlayer.getLevel());
         WandTier tier = wand().getItem() instanceof WandItem item ? item.tier() : WandTier.APPRENTICE;
+        CoreType.Stats core = GrimoriaConfig.get().core(WandItem.core(wand()));
         int learned = 0;
         for (int i = 0; i < Spells.ALL.size(); i++) {
             Spell spell = Spells.ALL.get(i);
             if (book.isLearned(serverPlayer, spell.id())) {
                 learned |= 1 << i;
             }
-            double cost = spell.stats().manaCost() * tier.costMultiplier() * Mastery.costMultiplier(book.level(serverPlayer, spell.id())) * MageGear.costMultiplier(serverPlayer);
+            double cost = spell.stats().manaCost() * tier.costMultiplier() * Mastery.costMultiplier(book.level(serverPlayer, spell.id())) * MageGear.costMultiplier(serverPlayer) * core.cost();
             uses.get(i).set(Math.min(Short.MAX_VALUE, book.uses(serverPlayer, spell.id())));
             costs.get(i).set((int) Math.min(Short.MAX_VALUE, Math.ceil(cost)));
-            cooldowns.get(i).set((int) Math.min(Short.MAX_VALUE, Math.round(spell.stats().cooldownTicks() * tier.cooldownMultiplier())));
+            cooldowns.get(i).set((int) Math.min(Short.MAX_VALUE, Math.round(spell.stats().cooldownTicks() * tier.cooldownMultiplier() * core.cooldown())));
         }
         learnedMask.set(learned);
     }
@@ -241,12 +292,14 @@ public class AltarMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         boolean moved;
-        if (index < 2) {
-            moved = moveItemStackTo(stack, 2, slots.size(), true);
+        if (index < ALTAR_SLOTS) {
+            moved = moveItemStackTo(stack, ALTAR_SLOTS, slots.size(), true);
         } else if (stack.getItem() instanceof SpellTomeItem) {
             moved = moveItemStackTo(stack, TOME_SLOT, TOME_SLOT + 1, false);
         } else if (stack.getItem() instanceof WandItem) {
             moved = moveItemStackTo(stack, WAND_SLOT, WAND_SLOT + 1, false);
+        } else if (stack.getItem() instanceof CoreItem) {
+            moved = moveItemStackTo(stack, CORE_SLOT, CORE_SLOT + 1, false);
         } else {
             moved = false;
         }
@@ -269,6 +322,8 @@ public class AltarMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player clicker) {
         super.removed(clicker);
+        mirroring = true;
+        container.removeItemNoUpdate(CORE_SLOT);
         access.execute((level, pos) -> clearContainer(clicker, container));
         if (access == ContainerLevelAccess.NULL) {
             clearContainer(clicker, container);

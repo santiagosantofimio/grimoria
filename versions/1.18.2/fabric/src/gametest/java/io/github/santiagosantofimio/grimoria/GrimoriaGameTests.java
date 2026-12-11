@@ -135,4 +135,64 @@ public class GrimoriaGameTests implements FabricGameTest {
     public static void lootAndRecipeDataIsLoaded(GameTestHelper helper) {
         GrimoriaScenarios.lootAndRecipeDataIsLoaded(helper);
     }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void crystalCoreLowersCost(GameTestHelper helper) {
+        GrimoriaScenarios.crystalCoreLowersCost(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void altarKeepsTheCoreInTheWand(GameTestHelper helper) {
+        GrimoriaScenarios.altarKeepsTheCoreInTheWand(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void shiftClickingTheWandKeepsOneCore(GameTestHelper helper) {
+        GrimoriaScenarios.shiftClickingTheWandKeepsOneCore(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void takingTheCoreOutEmptiesTheWand(GameTestHelper helper) {
+        GrimoriaScenarios.takingTheCoreOutEmptiesTheWand(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void pedestalHoldsAndReturnsAnItem(GameTestHelper helper) {
+        GrimoriaScenarios.pedestalHoldsAndReturnsAnItem(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void unknownOfferingsDoNothing(GameTestHelper helper) {
+        GrimoriaScenarios.unknownOfferingsDoNothing(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void weaveRitualUpgradesTheRobe(GameTestHelper helper) {
+        GrimoriaScenarios.weaveRitualUpgradesTheRobe(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void ritualWithoutManaKeepsOfferings(GameTestHelper helper) {
+        GrimoriaScenarios.ritualWithoutManaKeepsOfferings(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void harvestRitualGrowsCrops(GameTestHelper helper) {
+        GrimoriaScenarios.harvestRitualGrowsCrops(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void callingRitualBringsWisps(GameTestHelper helper) {
+        GrimoriaScenarios.callingRitualBringsWisps(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void skyRitualTurnsTheWeather(GameTestHelper helper) {
+        GrimoriaScenarios.skyRitualTurnsTheWeather(helper);
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void dawnRitualSkipsTheNight(GameTestHelper helper) {
+        GrimoriaScenarios.dawnRitualSkipsTheNight(helper);
+    }
 }

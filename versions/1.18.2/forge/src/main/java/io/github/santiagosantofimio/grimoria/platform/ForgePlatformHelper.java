@@ -1,5 +1,11 @@
 package io.github.santiagosantofimio.grimoria.platform;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.function.BiFunction;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -39,5 +45,10 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public Item spawnEgg(Supplier<EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         return new ForgeSpawnEggItem(type, background, highlight, properties);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block) {
+        return BlockEntityType.Builder.of(factory::apply, block).build(null);
     }
 }

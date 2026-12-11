@@ -1,6 +1,7 @@
 package io.github.santiagosantofimio.grimoria.item;
 
 import net.minecraft.network.chat.TranslatableComponent;
+import io.github.santiagosantofimio.grimoria.config.GrimoriaConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.network.chat.Component;
@@ -19,9 +20,22 @@ public class MageArmorItem extends ArmorItem {
         super(material, slot, properties);
     }
 
+    public static boolean isUpgraded(ItemStack stack) {
+        return StackData.upgraded(stack);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return isUpgraded(stack) || super.isFoil(stack);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(new TranslatableComponent("tooltip.grimoria.robe.mana").withStyle(ChatFormatting.AQUA));
+        if (isUpgraded(stack)) {
+            tooltip.add(new TranslatableComponent("tooltip.grimoria.robe.upgraded", Math.round(GrimoriaConfig.get().upgradedRobeMana())).withStyle(ChatFormatting.GOLD));
+        } else {
+            tooltip.add(new TranslatableComponent("tooltip.grimoria.robe.mana").withStyle(ChatFormatting.AQUA));
+        }
         tooltip.add(new TranslatableComponent("tooltip.grimoria.robe.set").withStyle(ChatFormatting.DARK_PURPLE));
     }
 }
